@@ -1,0 +1,564 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [8 0 R 10 0 R 12 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold >>
+endobj
+7 0 obj
+<< /Length 3753 >>
+stream
+0.05 0.08 0.15 rg
+0 770 595 72 re f
+0.0 0.85 0.95 rg
+0 766 595 4 re f
+BT
+/F2 22 Tf
+1 1 1 rg
+50 805 Td (RANI AI - COMPLETE TERMUX BUILD & SETUP GUIDE) Tj
+ET
+BT
+/F1 11 Tf
+0.0 0.9 1 rg
+50 782 Td (Version 2.0 | From ZIP to Running Android APK | JARVIS-Style AI Companion) Tj
+ET
+0.1 0.15 0.25 rg
+45 731 505 22 re f
+0.0 0.85 0.95 rg
+45 731 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 737 Td (1. ABOUT RANI AI PROJECT) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 709 Td (RANI AI is an advanced futuristic Android assistant that combines a JARVIS-like automated AI) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 694 Td (with an affectionate female companion personality. Key features include:) Tj
+ET
+BT
+/F2 10 Tf
+0.15 0.15 0.15 rg
+50 679 Td (- Real-time Speech-to-Text \(STT\) and sweet Text-to-Speech \(TTS\) vocal voice.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 664 Td (- 4-State Glowing Orb visualizer \(Idle, Listening, Thinking, Speaking\) with dynamic ripple rings.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 649 Td (- Voice-activated App Launcher with fuzzy string matching \(e.g. 'Open WhatsApp', 'Open YouTube'\).) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 634 Td (- YouTube music player automation via Android Intent fallback.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 619 Td (- Room Database long-term memory: Remembers habits, personal preferences, and notes forever.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 604 Td (- Multi-language Coding Assistant and Termux development environment setup.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 589 Td (- Google Gemini AI Brain with custom API key support and model switcher.) Tj
+ET
+0.1 0.15 0.25 rg
+45 560 505 22 re f
+0.0 0.85 0.95 rg
+45 560 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 566 Td (2. WHERE IS THE ZIP FILE ON YOUR PHONE?) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 538 Td (When you download the project from AI Studio, the browser saves it to your phone's storage:) Tj
+ET
+BT
+/F2 10 Tf
+0.7 0.1 0.2 rg
+50 523 Td (Location: /storage/emulated/0/Download/rani_ai_source.zip \(or rani_ai_project.zip\)) Tj
+ET
+BT
+/F2 10 Tf
+0.8 0.3 0.0 rg
+50 508 Td (Termux cannot see this file until you grant it Storage Permission!) Tj
+ET
+0.1 0.15 0.25 rg
+45 479 505 22 re f
+0.0 0.85 0.95 rg
+45 479 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 485 Td (3. STEP 1 - GRANT STORAGE PERMISSION IN TERMUX) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 457 Td (Open Termux app and run the following command:) Tj
+ET
+0.92 0.94 0.97 rg
+50 424 495 28 re f
+0.7 0.75 0.82 RG 1 w
+50 424 495 28 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 440 Td (termux-setup-storage) Tj
+ET
+BT
+/F2 10 Tf
+0.15 0.15 0.15 rg
+50 408 Td (A popup will appear asking: 'Allow Termux to access photos and media?'. Tap ALLOW.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 393 Td (This creates ~/storage/ which links directly to your phone's Internal Storage & Downloads folder.) Tj
+ET
+0.1 0.15 0.25 rg
+45 364 505 22 re f
+0.0 0.85 0.95 rg
+45 364 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 370 Td (4. STEP 2 - VERIFY AND COPY THE ZIP FILE) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 342 Td (Now check if your ZIP file is in Termux's download shortcut:) Tj
+ET
+0.92 0.94 0.97 rg
+50 295 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 295 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 325 Td (ls -la ~/storage/downloads/rani_ai*.zip) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 311 Td (# Output should show: rani_ai_source.zip or rani_ai_project.zip) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 279 Td (Copy the ZIP file into your Termux home directory:) Tj
+ET
+0.92 0.94 0.97 rg
+50 232 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 232 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 262 Td (cp ~/storage/downloads/rani_ai_source.zip ~/) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 248 Td (cd ~) Tj
+ET
+BT /F1 9 Tf 0.5 0.5 0.5 rg 240 25 Td (Page 1 of 3 - Termux Setup Guide) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3590 >>
+stream
+0.05 0.08 0.15 rg 0 785 595 57 re f
+0.0 0.85 0.95 rg 0 781 595 4 re f
+BT /F2 16 Tf 1 1 1 rg 50 805 Td (RANI AI - STEP-BY-STEP BUILD INSTRUCTIONS IN TERMUX) Tj ET
+0.1 0.15 0.25 rg
+45 746 505 22 re f
+0.0 0.85 0.95 rg
+45 746 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 752 Td (5. STEP 3 - INSTALL REQUIRED PACKAGES IN TERMUX) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 724 Td (Run this single line to update Termux packages and install JDK 17, Unzip, and tools:) Tj
+ET
+0.92 0.94 0.97 rg
+50 677 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 677 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 707 Td (pkg update -y && pkg upgrade -y) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 693 Td (pkg install -y openjdk-17 unzip wget git gradle) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 661 Td (Verify Java installation:) Tj
+ET
+0.92 0.94 0.97 rg
+50 614 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 614 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 644 Td (java -version) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 630 Td (# Should show: openjdk version "17.0.x") Tj
+ET
+0.1 0.15 0.25 rg
+45 586 505 22 re f
+0.0 0.85 0.95 rg
+45 586 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 592 Td (6. STEP 4 - UNZIP THE PROJECT SOURCE CODE) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 564 Td (Extract the zip into a new folder named 'rani_ai':) Tj
+ET
+0.92 0.94 0.97 rg
+50 503 495 56 re f
+0.7 0.75 0.82 RG 1 w
+50 503 495 56 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 547 Td (cd ~) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 533 Td (unzip -o rani_ai_source.zip -d rani_ai) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 519 Td (cd rani_ai) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 487 Td (Check the folder contents. You must see settings.gradle.kts and app folder:) Tj
+ET
+0.92 0.94 0.97 rg
+50 440 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 440 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 470 Td (ls -la) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 456 Td (# You will see: app/  build.gradle.kts  settings.gradle.kts  gradle.properties) Tj
+ET
+0.1 0.15 0.25 rg
+45 412 505 22 re f
+0.0 0.85 0.95 rg
+45 412 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 418 Td (7. STEP 5 - COMPILE & BUILD THE DEBUG APK) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 390 Td (Inside ~/rani_ai directory, run Gradle to build the APK:) Tj
+ET
+0.92 0.94 0.97 rg
+50 301 495 84 re f
+0.7 0.75 0.82 RG 1 w
+50 301 495 84 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 373 Td (# Option A: Standard Gradle build command) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 359 Td (gradle assembleDebug) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 345 Td () Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 331 Td (# Or Option B: If memory is low on phone \(reduces RAM usage\)) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 317 Td (gradle assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx1024m") Tj
+ET
+BT
+/F2 10 Tf
+0.1 0.6 0.2 rg
+50 285 Td (When the build finishes, it will say: BUILD SUCCESSFUL!) Tj
+ET
+0.1 0.15 0.25 rg
+45 258 505 22 re f
+0.0 0.85 0.95 rg
+45 258 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 264 Td (8. STEP 6 - COPY APK TO PHONE STORAGE & INSTALL) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 236 Td (Once built, copy the generated APK directly into your phone's Downloads folder:) Tj
+ET
+0.92 0.94 0.97 rg
+50 189 495 42 re f
+0.7 0.75 0.82 RG 1 w
+50 189 495 42 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 219 Td (cp app/build/outputs/apk/debug/app-debug.apk ~/storage/downloads/RaniAI.apk) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 205 Td (echo "Done! APK saved to Downloads folder as RaniAI.apk") Tj
+ET
+BT
+/F2 10 Tf
+0.15 0.15 0.15 rg
+50 173 Td (Now open your phone's File Manager -> Downloads -> Tap 'RaniAI.apk' -> Install!) Tj
+ET
+BT /F1 9 Tf 0.5 0.5 0.5 rg 240 25 Td (Page 2 of 3 - Termux Setup Guide) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 3282 >>
+stream
+0.05 0.08 0.15 rg 0 785 595 57 re f
+0.0 0.85 0.95 rg 0 781 595 4 re f
+BT /F2 16 Tf 1 1 1 rg 50 805 Td (RANI AI - TROUBLESHOOTING & GEMINI CONFIGURATION) Tj ET
+0.1 0.15 0.25 rg
+45 746 505 22 re f
+0.0 0.85 0.95 rg
+45 746 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 752 Td (9. COMMON TERMUX ERRORS & SOLUTIONS) Tj
+ET
+BT
+/F2 10 Tf
+0.8 0.1 0.1 rg
+50 724 Td (Error 1: unzip: cannot find or open rani_ai_source.zip) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 709 Td (Cause: You are in ~ \(home\) and the file is in ~/storage/downloads.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 694 Td (Fix: Run 'cp ~/storage/downloads/rani_ai*.zip ~/' first, then unzip.) Tj
+ET
+BT
+/F2 10 Tf
+0.8 0.1 0.1 rg
+50 675 Td (Error 2: Directory does not contain a Gradle build) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 660 Td (Cause: You ran 'gradle assembleDebug' from ~ instead of inside the project folder.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 645 Td (Fix: Run 'cd ~/rani_ai' first, then run 'gradle assembleDebug'.) Tj
+ET
+BT
+/F2 10 Tf
+0.8 0.1 0.1 rg
+50 626 Td (Error 3: Out of Memory / Gradle Killed) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 611 Td (Fix: Add 'org.gradle.jvmargs=-Xmx1024m -XX:MaxMetaspaceSize=384m' in gradle.properties.) Tj
+ET
+0.1 0.15 0.25 rg
+45 584 505 22 re f
+0.0 0.85 0.95 rg
+45 584 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 590 Td (10. GEMINI AI BRAIN SETUP \(SETTINGS SECTION\)) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 562 Td (RANI AI uses Google Gemini as its primary intelligence engine.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 547 Td (1. Open RANI AI app on your phone.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 532 Td (2. Tap the Settings icon in the top-right corner.) Tj
+ET
+BT
+/F2 10 Tf
+0.15 0.15 0.15 rg
+50 517 Td (3. Get your free API Key from: https://aistudio.google.com/app/apikey) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 502 Td (4. Paste your key in 'Gemini API Key' field and tap 'Test & Save Key'.) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 487 Td (5. Select your preferred model \(gemini-3.8-flash, gemini-4-hydrogen, gemini-helium\) or tap Fetch Live.) Tj
+ET
+0.1 0.15 0.25 rg
+45 460 505 22 re f
+0.0 0.85 0.95 rg
+45 460 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 466 Td (11. CLAUDE CODE GENERATION MASTER PROMPT) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 438 Td (In Settings screen, tap 'Copy Claude Master Prompt' to copy the complete system prompt) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 423 Td (to feed directly into Claude, ChatGPT, or any other LLM for instant full-stack code generation.) Tj
+ET
+0.1 0.15 0.25 rg
+45 396 505 22 re f
+0.0 0.85 0.95 rg
+45 396 4 22 re f
+BT
+/F2 13 Tf
+1 1 1 rg
+55 402 Td (12. ALL-IN-ONE TERMUX ONE-LINER COMMAND) Tj
+ET
+BT
+/F1 10 Tf
+0.15 0.15 0.15 rg
+50 374 Td (If you want to do everything in one single command in Termux, paste this:) Tj
+ET
+0.92 0.94 0.97 rg
+50 313 495 56 re f
+0.7 0.75 0.82 RG 1 w
+50 313 495 56 re s
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 357 Td (termux-setup-storage && cp ~/storage/downloads/rani_ai_source.zip ~/) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 343 Td (unzip -o ~/rani_ai_source.zip -d ~/rani_ai && cd ~/rani_ai) Tj
+ET
+BT
+/F4 9.5 Tf
+0.05 0.2 0.4 rg
+60 329 Td (gradle assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ~/storage/downloads/RaniAI.apk) Tj
+ET
+BT /F1 9 Tf 0.5 0.5 0.5 rg 240 25 Td (Page 3 of 3 - Termux Setup Guide) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R >> >> /Contents 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000129 00000 n 
+0000000199 00000 n 
+0000000274 00000 n 
+0000000342 00000 n 
+0000000415 00000 n 
+0000004220 00000 n 
+0000004376 00000 n 
+0000008018 00000 n 
+0000008175 00000 n 
+0000011510 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+11668
+%%EOF
