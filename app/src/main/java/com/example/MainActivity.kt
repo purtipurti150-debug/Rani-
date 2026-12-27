@@ -71,7 +71,7 @@ fun RaniAppNavigation() {
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Home.route,
+        startDestination = Screen.Chat.route,
         enterTransition = { fadeIn(animationSpec = tween(250)) + slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(250)) },
         exitTransition = { fadeOut(animationSpec = tween(200)) },
         popEnterTransition = { fadeIn(animationSpec = tween(250)) },
@@ -87,6 +87,7 @@ fun RaniAppNavigation() {
         composable(Screen.Chat.route) {
             ChatScreen(
                 viewModel = raniViewModel,
+                onNavigate = { screen -> navController.navigate(screen.route) },
                 onBack = { navController.popBackStack() }
             )
         }

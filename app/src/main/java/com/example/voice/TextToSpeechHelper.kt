@@ -11,14 +11,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
 /**
- * Text-to-Speech engine integration for RANI AI.
- * Enables RANI to vocally respond to user inputs with a warm female companion voice.
+ * Emotional Sweet Feminine Voice Engine for RANI AI.
+ * Selects natural hi-IN female voice (pitch = 1.18f, rate = 0.95f by default),
+ * strips all Markdown, emojis, URLs, and code syntax before speaking, and
+ * emits completion callbacks for full-duplex live voice calls with barge-in support.
  */
 class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitListener {
 
     private var tts: TextToSpeech? = null
     private var isInitialized = false
     private var pendingSpeech: Triple<String, Float, Float>? = null
+    private var onSpeechCompleteListener: (() -> Unit)? = null
 
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
@@ -30,35 +33,41 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
         tts = TextToSpeech(context.applicationContext, this)
     }
 
+    fun setOnSpeechCompleteListener(listener: (() -> Unit)?) {
+        onSpeechCompleteListener = listener
+    }
+
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             isInitialized = true
 
-            // Set language to Hindi / India if available, fallback to English
             val hiLocale = Locale.forLanguageTag("hi-IN")
             val langResult = tts?.setLanguage(hiLocale)
             if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                tts?.setLanguage(Locale.ENGLISH)
+                tts?.setLanguage(Locale.forLanguageTag("en-IN"))
             }
 
-            // Search for and configure a natural local/offline female voice first
             try {
-                val availableVoices = tts?.voices
-                val femaleVoice: Voice? = availableVoices?.firstOrNull { voice ->
-                    val name = voice.name.lowercase()
-                    !voice.isNetworkConnectionRequired &&
-                        (name.contains("female") || name.contains("fem") || name.contains("#female") || name.contains("f00")) &&
-                        (voice.locale.language == "hi" || voice.locale.language == "en")
-                } ?: availableVoices?.firstOrNull { voice ->
-                    val name = voice.name.lowercase()
-                    (name.contains("female") || name.contains("fem") || name.contains("#female") || name.contains("f00")) &&
-                        (voice.locale.language == "hi" || voice.locale.language == "en")
-                } ?: availableVoices?.firstOrNull { voice ->
-                    !voice.isNetworkConnectionRequired && (voice.locale.language == "hi" || voice.locale.language == "en")
+                val availableVoices = tts?.voices.orEmpty()
+                val sweetFemaleVoice: Voice? = availableVoices.firstOrNull { voice ->
+                    val name = voice.name.lowercase(Locale.ROOT)
+                    voice.locale.language == "hi" &&
+                        !voice.isNetworkConnectionRequired &&
+                        (name.contains("female") || name.contains("fem") || name.contains("hia") ||
+                            name.contains("hid") || name.contains("f00") || name.contains("sfg"))
+                } ?: availableVoices.firstOrNull { voice ->
+                    val name = voice.name.lowercase(Locale.ROOT)
+                    voice.locale.language == "hi" &&
+                        (name.contains("female") || name.contains("fem") || name.contains("hia") ||
+                            name.contains("hid") || name.contains("f00") || name.contains("neural"))
+                } ?: availableVoices.firstOrNull { voice ->
+                    voice.locale.language == "hi" && !voice.isNetworkConnectionRequired
+                } ?: availableVoices.firstOrNull { voice ->
+                    voice.locale.language == "hi"
                 }
 
-                if (femaleVoice != null) {
-                    tts?.voice = femaleVoice
+                if (sweetFemaleVoice != null) {
+                    tts?.voice = sweetFemaleVoice
                 }
             } catch (_: Exception) {}
 
@@ -71,6 +80,7 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
                 override fun onDone(utteranceId: String?) {
                     _isSpeaking.value = false
                     _currentUtteranceId.value = null
+                    onSpeechCompleteListener?.invoke()
                 }
 
                 @Deprecated("Deprecated in Java")
@@ -85,7 +95,6 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
                 }
             })
 
-            // Execute any pending speech requested during initialization
             pendingSpeech?.let { (text, pitch, rate) ->
                 pendingSpeech = null
                 speak(text, pitch, rate)
@@ -94,10 +103,9 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
     }
 
     /**
-     * Vocally speaks the given text aloud using TextToSpeech.
-     * Cleans up markdown, emojis, code blocks, and action tags for natural voice synthesis.
+     * Speaks text with warm emotional tone (default pitch 1.18f, rate 0.95f).
      */
-    fun speak(text: String, pitch: Float = 1.15f, rate: Float = 1.0f) {
+    fun speak(text: String, pitch: Float = 1.18f, rate: Float = 0.95f) {
         if (!isInitialized || tts == null) {
             pendingSpeech = Triple(text, pitch, rate)
             return
@@ -105,16 +113,10 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
 
         stop()
 
-        tts?.setPitch(pitch)
-        tts?.setSpeechRate(rate)
+        tts?.setPitch(pitch.coerceIn(0.75f, 1.55f))
+        tts?.setSpeechRate(rate.coerceIn(0.65f, 1.4f))
 
-        // Clean out action tags, code blocks, URLs, and markdown formatting
-        val cleaned = text
-            .replace(Regex("""\[ACTION:[^]]+\]"""), "")
-            .replace(Regex("""```[a-zA-Z]*[\s\S]*?```"""), "Maine code snippet generate kar diya hai.")
-            .replace(Regex("""https?://\S+"""), "")
-            .replace(Regex("""[`*#_~]"""), "")
-            .trim()
+        val cleaned = sanitizeForNaturalSpeech(text)
 
         if (cleaned.isNotBlank()) {
             val utteranceId = "rani_speech_${System.currentTimeMillis()}"
@@ -122,12 +124,11 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
                 putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, utteranceId)
             }
             tts?.speak(cleaned, TextToSpeech.QUEUE_FLUSH, params, utteranceId)
+        } else {
+            onSpeechCompleteListener?.invoke()
         }
     }
 
-    /**
-     * Immediately stops any ongoing vocal speech playback.
-     */
     fun stop() {
         try {
             tts?.stop()
@@ -137,11 +138,32 @@ class TextToSpeechHelper(private val context: Context) : TextToSpeech.OnInitList
     }
 
     fun shutdown() {
+        onSpeechCompleteListener = null
         stop()
         try {
             tts?.shutdown()
         } catch (_: Exception) {}
         tts = null
         isInitialized = false
+    }
+
+    companion object {
+        /**
+         * Strips Markdown tokens (**, ##, `, _), ACTION tags, code blocks, URLs, and emojis
+         * so TTS reads only pure, natural, human-sounding Hindi/English sentences.
+         */
+        fun sanitizeForNaturalSpeech(rawText: String): String {
+            return rawText
+                .replace(Regex("""\[ACTION:[^]]+\]"""), "")
+                .replace(Regex("""```[a-zA-Z0-9_+-]*[\s\S]*?```"""), " मैंने कोड स्क्रीन पर दिखा दिया है। ")
+                .replace(Regex("""`([^`]+)`"""), "$1")
+                .replace(Regex("""\[([^]]+)]\((https?://[^)]+)\)"""), "$1")
+                .replace(Regex("""https?://\S+"""), "")
+                .replace(Regex("""[*#_~>|\\]"""), " ")
+                .replace(Regex("""[\p{So}\p{Cn}\uFE0F\u200D]"""), "")
+                .replace(Regex("""^\s*[-•]\s+""", RegexOption.MULTILINE), "")
+                .replace(Regex("""\s+"""), " ")
+                .trim()
+        }
     }
 }

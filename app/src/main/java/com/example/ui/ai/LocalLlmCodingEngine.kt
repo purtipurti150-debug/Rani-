@@ -11,6 +11,10 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import dev.ffmpegkit.llama.Llama
+import dev.ffmpegkit.llama.LlamaConfig
+import dev.ffmpegkit.llama.LlamaModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,8 +48,10 @@ data class CodingBrainStatus(
     val selectedBrainId: String = LocalCodingBrainCatalog.builtInBrains.first().id,
     val downloadedIds: Set<String> = emptySet(),
     val loadedBrainId: String? = null,
+    val loadedFormat: LocalModelFormat? = null,
     val loadedBackend: ComputeBackendOption = ComputeBackendOption.CPU,
     val preferredBackend: ComputeBackendOption = ComputeBackendOption.CPU,
+    val maxContextTokens: Int = 2048,
     val isLoadingModel: Boolean = false,
     val isGenerating: Boolean = false,
     val isDownloading: Boolean = false,
@@ -67,16 +73,23 @@ data class CodingBrainStatus(
 
     val hasAnyLoadedBrain: Boolean
         get() = loadedBrainId != null
+
+    val loadedBrainDisplayName: String?
+        get() = loadedBrainId?.let { id -> brains.firstOrNull { it.id == id }?.displayName }
 }
 
 /**
- * Manages real 0.6B - 1.5B LiteRT-LM model downloading, zero-permission SAF importing,
- * and single-thread JNI Engine + Conversation inference lifecycle.
+ * Unified On-Device LLM Runtime supporting ALL three real neural formats:
+ * 1) LiteRT-LM (.litertlm)
+ * 2) MediaPipe GenAI LlmInference (.task / .bin)
+ * 3) Prebuilt llama.cpp AAR via dev.ffmpegkit-maintained:llama-android (.gguf)
+ *
+ * Enforces RAM safety (default maxContextTokens = 2048 for 5 GB RAM devices) and single-thread JNI safety.
  */
 class LocalLlmCodingEngine(private val appContext: Context) {
 
     companion object {
-        private const val TAG = "LocalLlmCodingEngine"
+        private const val TAG = "UnifiedLocalLlmEngine"
         private const val PREFS_NAME = "rani_coding_brain_prefs"
         private const val KEY_SELECTED_BRAIN_ID = "selected_brain_id"
         private const val KEY_PREFERRED_BACKEND = "preferred_backend"
@@ -95,8 +108,11 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         .followRedirects(true)
         .build()
 
-    private var engine: Engine? = null
-    private var conversation: Conversation? = null
+    // Runtime handles (at most ONE active at a time to protect 5 GB RAM)
+    private var litertEngine: Engine? = null
+    private var litertConversation: Conversation? = null
+    private var mediaPipeLlm: LlmInference? = null
+    private var llamaModel: LlamaModel? = null
     private var activeDownloadJob: Job? = null
 
     private val _status = MutableStateFlow(CodingBrainStatus())
@@ -153,9 +169,14 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         _status.update { it.copy(errorMessage = null) }
     }
 
-    fun downloadBrain(spec: LocalCodingBrainSpec) {
-        if (spec.downloadUrl.isBlank()) return
-        if (_status.value.isDownloading) return
+    fun downloadBrain(spec: LocalCodingBrainSpec, wifiCheckPassed: Boolean = true) {
+        if (!wifiCheckPassed) {
+            _status.update {
+                it.copy(errorMessage = "Wi-Fi-only सुरक्षा चालू है। कृपया Wi-Fi से जुड़ें या सेटिंग्स में मोबाइल डेटा की इजाज़त दें।")
+            }
+            return
+        }
+        if (spec.downloadUrl.isBlank() || _status.value.isDownloading) return
 
         activeDownloadJob = downloadScope.launch {
             val destFile = LocalCodingBrainCatalog.getModelFile(appContext, spec)
@@ -177,7 +198,7 @@ class LocalLlmCodingEngine(private val appContext: Context) {
             try {
                 val request = Request.Builder()
                     .url(spec.downloadUrl)
-                    .header("User-Agent", "RaniAI-Android/1.0")
+                    .header("User-Agent", "RaniAI-Android/2.0")
                     .build()
 
                 httpClient.newCall(request).execute().use { response ->
@@ -191,11 +212,11 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                     body.byteStream().use { input ->
                         FileOutputStream(tmpFile).use { output ->
                             val buffer = ByteArray(64 * 1024)
-                            var bytesRead: Long = 0
+                            var bytesRead = 0L
                             var lastUiUpdate = 0L
 
                             while (true) {
-                                if (!coroutineActive()) {
+                                if (this.coroutineContext[Job]?.isActive != true) {
                                     throw CancellationException("डाउनलोड रद्द किया गया")
                                 }
                                 val count = input.read(buffer)
@@ -224,6 +245,7 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                     }
                 }
 
+                // Atomic swap to protect existing working model file
                 if (destFile.exists()) destFile.delete()
                 if (!tmpFile.renameTo(destFile)) {
                     tmpFile.copyTo(destFile, overwrite = true)
@@ -236,17 +258,17 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                         isDownloading = false,
                         downloadingBrainId = null,
                         downloadProgress = 1f,
-                        statusMessage = "${spec.displayName} सफलतापूर्वक सेव हो गया! अब 'ब्रेन लोड करें' दबाएं।"
+                        statusMessage = "${spec.displayName} सुरक्षित सेव हो गया! अब 'ब्रेन लोड करें' दबाएं।"
                     )
                 }
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 tmpFile.delete()
                 _status.update {
                     it.copy(
                         isDownloading = false,
                         downloadingBrainId = null,
                         downloadProgress = 0f,
-                        statusMessage = "डाउनलोड रोका गया।"
+                        statusMessage = "डाउनलोड रोका गया (पुराना डेटा सुरक्षित है)।"
                     )
                 }
             } catch (e: Exception) {
@@ -265,8 +287,6 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         }
     }
 
-    private fun CoroutineScope.coroutineActive(): Boolean = this.coroutineContext[Job]?.isActive == true
-
     fun cancelDownload() {
         activeDownloadJob?.cancel()
         activeDownloadJob = null
@@ -276,11 +296,15 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         downloadScope.launch {
             var tmpFile: File? = null
             try {
-                val fileName = resolveFileName(uri) ?: "custom_coding_brain_${System.currentTimeMillis()}.litertlm"
-                val safeName = if (fileName.endsWith(".litertlm", true) || fileName.endsWith(".task", true)) {
-                    fileName
+                val rawName = resolveFileName(uri) ?: "custom_model_${System.currentTimeMillis()}.gguf"
+                val safeName = if (rawName.endsWith(".litertlm", true) ||
+                    rawName.endsWith(".task", true) ||
+                    rawName.endsWith(".bin", true) ||
+                    rawName.endsWith(".gguf", true)
+                ) {
+                    rawName
                 } else {
-                    "$fileName.litertlm"
+                    "$rawName.gguf"
                 }
 
                 val dir = LocalCodingBrainCatalog.storageDir(appContext)
@@ -292,7 +316,7 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                         isDownloading = true,
                         downloadProgress = 0f,
                         errorMessage = null,
-                        statusMessage = "$safeName ऐप मेमोरी में कॉपी हो रहा है..."
+                        statusMessage = "$safeName ऐप मेमोरी में सुरक्षित कॉपी हो रहा है..."
                     )
                 }
 
@@ -336,7 +360,7 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                     it.copy(
                         isDownloading = false,
                         downloadProgress = 1f,
-                        statusMessage = "$safeName जुड़ गया! अब इसे लोड करके ऑफ़लाइन चलाएं।"
+                        statusMessage = "$safeName (${LocalModelFormat.fromFileName(safeName).runtimeLabelHindi}) जुड़ गया! अब लोड करके ऑफ़लाइन चलाएं।"
                     )
                 }
             } catch (e: Exception) {
@@ -376,20 +400,26 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         }
     }
 
-    fun loadBrain(spec: LocalCodingBrainSpec, backendOption: ComputeBackendOption = _status.value.preferredBackend) {
+    fun loadBrain(
+        spec: LocalCodingBrainSpec,
+        backendOption: ComputeBackendOption = _status.value.preferredBackend,
+        maxContextTokens: Int = 2048
+    ) {
         engineScope.launch {
             engineMutex.withLock {
                 val modelFile = LocalCodingBrainCatalog.getModelFile(appContext, spec)
                 if (!modelFile.exists() || modelFile.length() < 1024L * 1024L) {
                     _status.update {
-                        it.copy(errorMessage = "पहले ${spec.displayName} मॉडल डाउनलोड या इम्पोर्ट करें।")
+                        it.copy(errorMessage = "पहले ${spec.displayName} मॉडल डाउनलोड या फ़ोन से इम्पोर्ट करें।")
                     }
                     return@withLock
                 }
 
+                val safeContext = maxContextTokens.coerceIn(512, 2048)
+
                 if (_status.value.loadedBrainId == spec.id &&
                     _status.value.loadedBackend == backendOption &&
-                    engine != null
+                    hasActiveNativeHandle()
                 ) {
                     _status.update { it.copy(statusMessage = "${spec.displayName} पहले से मेमोरी में तैयार है।") }
                     return@withLock
@@ -399,72 +429,40 @@ class LocalLlmCodingEngine(private val appContext: Context) {
                     it.copy(
                         isLoadingModel = true,
                         errorMessage = null,
-                        statusMessage = "${spec.displayName} को RAM में लोड किया जा रहा है..."
+                        maxContextTokens = safeContext,
+                        statusMessage = "${spec.displayName} (${spec.format.runtimeLabelHindi}, ctx $safeContext) RAM में लोड हो रहा है..."
                     )
                 }
 
                 releaseInternalLocked()
 
-                var actualBackendUsed = backendOption
-                var loadedOk = false
-                var lastErr: Throwable? = null
-
-                val candidates = if (backendOption == ComputeBackendOption.GPU) {
-                    listOf(ComputeBackendOption.GPU, ComputeBackendOption.CPU)
-                } else {
-                    listOf(ComputeBackendOption.CPU)
-                }
-
-                for (candidate in candidates) {
-                    try {
-                        val sdkBackend = when (candidate) {
-                            ComputeBackendOption.GPU -> Backend.GPU()
-                            ComputeBackendOption.CPU -> Backend.CPU()
-                        }
-                        val config = EngineConfig(
-                            modelPath = modelFile.absolutePath,
-                            backend = sdkBackend,
-                            cacheDir = appContext.cacheDir.path
-                        )
-                        val newEngine = Engine(config).also { it.initialize() }
-                        val newConversation = newEngine.createConversation(
-                            ConversationConfig(
-                                systemInstruction = Contents.of(LocalCodingBrainCatalog.CODING_SYSTEM_INSTRUCTION),
-                                samplerConfig = SamplerConfig(
-                                    topK = 20,
-                                    topP = 0.90,
-                                    temperature = 0.35
-                                )
-                            )
-                        )
-                        engine = newEngine
-                        conversation = newConversation
-                        actualBackendUsed = candidate
-                        loadedOk = true
-                        break
-                    } catch (t: Throwable) {
-                        Log.w(TAG, "Failed initializing on $candidate: ${t.message}", t)
-                        lastErr = t
-                        releaseInternalLocked()
+                try {
+                    val actualBackend = when (spec.format) {
+                        LocalModelFormat.LITERTLM -> initLiteRtLmLocked(modelFile, backendOption)
+                        LocalModelFormat.MEDIAPIPE_TASK -> initMediaPipeLocked(modelFile, safeContext)
+                        LocalModelFormat.GGUF -> initLlamaCppLocked(modelFile, safeContext)
                     }
-                }
 
-                if (loadedOk) {
                     _status.update {
                         it.copy(
                             loadedBrainId = spec.id,
-                            loadedBackend = actualBackendUsed,
+                            loadedFormat = spec.format,
+                            loadedBackend = actualBackend,
                             isLoadingModel = false,
-                            statusMessage = "${spec.displayName} (${actualBackendUsed.labelHindi}) पूरी तरह सक्रिय है!"
+                            maxContextTokens = safeContext,
+                            statusMessage = "${spec.displayName} (${spec.format.runtimeLabelHindi}) सक्रिय है!"
                         )
                     }
-                } else {
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Failed loading ${spec.fileName}", t)
+                    releaseInternalLocked()
                     _status.update {
                         it.copy(
                             loadedBrainId = null,
+                            loadedFormat = null,
                             isLoadingModel = false,
                             statusMessage = null,
-                            errorMessage = "मॉडल लोड नहीं हो सका (${lastErr?.localizedMessage ?: "कम RAM"}). Vivo Y19e के लिए Qwen 3 (0.6B) या Qwen 2.5 Coder INT4 आज़माएं।"
+                            errorMessage = "मॉडल लोड नहीं हो सका: ${t.localizedMessage ?: "RAM कम पड़ सकती है"}। 5 GB RAM के लिए Qwen3 0.6B या Qwen2.5 1.5B Q4 आज़माएं।"
                         )
                     }
                 }
@@ -472,14 +470,150 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         }
     }
 
+    private fun initLiteRtLmLocked(
+        modelFile: File,
+        requested: ComputeBackendOption
+    ): ComputeBackendOption {
+        val candidates = if (requested == ComputeBackendOption.GPU) {
+            listOf(ComputeBackendOption.GPU, ComputeBackendOption.CPU)
+        } else {
+            listOf(ComputeBackendOption.CPU)
+        }
+        var lastError: Throwable? = null
+        for (candidate in candidates) {
+            try {
+                val sdkBackend = if (candidate == ComputeBackendOption.GPU) Backend.GPU() else Backend.CPU()
+                val config = EngineConfig(
+                    modelPath = modelFile.absolutePath,
+                    backend = sdkBackend,
+                    cacheDir = appContext.cacheDir.path
+                )
+                val newEngine = Engine(config).also { it.initialize() }
+                val newConv = newEngine.createConversation(
+                    ConversationConfig(
+                        systemInstruction = Contents.of(LocalCodingBrainCatalog.CODING_SYSTEM_INSTRUCTION),
+                        samplerConfig = SamplerConfig(topK = 24, topP = 0.90, temperature = 0.45)
+                    )
+                )
+                litertEngine = newEngine
+                litertConversation = newConv
+                return candidate
+            } catch (t: Throwable) {
+                lastError = t
+                runCatching { litertConversation?.close() }
+                litertConversation = null
+                runCatching { litertEngine?.close() }
+                litertEngine = null
+            }
+        }
+        throw lastError ?: IllegalStateException("LiteRT-LM आरंभ नहीं हो सका")
+    }
+
+    private fun initMediaPipeLocked(modelFile: File, safeContext: Int): ComputeBackendOption {
+        val options = LlmInference.LlmInferenceOptions.builder()
+            .setModelPath(modelFile.absolutePath)
+            .setMaxTokens(safeContext)
+            .build()
+        mediaPipeLlm = LlmInference.createFromOptions(appContext, options)
+        return ComputeBackendOption.CPU
+    }
+
+    private suspend fun initLlamaCppLocked(modelFile: File, safeContext: Int): ComputeBackendOption {
+        val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
+        llamaModel = Llama.loadModel(
+            modelPath = modelFile.absolutePath,
+            config = LlamaConfig(
+                contextSize = safeContext,
+                threads = threads
+            )
+        )
+        return ComputeBackendOption.CPU
+    }
+
+    private fun hasActiveNativeHandle(): Boolean =
+        litertEngine != null || mediaPipeLlm != null || llamaModel != null
+
     fun unloadBrain() {
         engineScope.launch {
             engineMutex.withLock {
                 releaseInternalLocked()
                 _status.update {
-                    it.copy(statusMessage = "ब्रेन RAM से अनलोड किया गया (मेमोरी मुक्त)।")
+                    it.copy(statusMessage = "लोकल मॉडल RAM से अनलोड हो गया (मेमोरी मुक्त)।")
                 }
             }
+        }
+    }
+
+    /**
+     * Generates a chat or coding reply using the currently loaded on-device LLM runtime
+     * (.litertlm, .task, or .gguf) with the exact unified Dynamic System Prompt.
+     */
+    suspend fun generateWithSystemPrompt(
+        systemPrompt: String,
+        userPrompt: String,
+        maxNewTokens: Int = 512,
+        onChunk: (String) -> Unit = {}
+    ): Result<String> = withContext(engineDispatcher) {
+        if (!hasActiveNativeHandle()) {
+            return@withContext Result.failure(IllegalStateException("कोई लोकल LLM मॉडल लोड नहीं है।"))
+        }
+
+        _status.update { it.copy(isGenerating = true, errorMessage = null) }
+        try {
+            val activeLiteRt = litertEngine
+            val activeMediaPipe = mediaPipeLlm
+            val activeLlama = llamaModel
+
+            when {
+                activeLiteRt != null -> {
+                    val freshConv = activeLiteRt.createConversation(
+                        ConversationConfig(
+                            systemInstruction = Contents.of(systemPrompt),
+                            samplerConfig = SamplerConfig(topK = 24, topP = 0.90, temperature = 0.55)
+                        )
+                    )
+                    litertConversation?.let { runCatching { it.close() } }
+                    litertConversation = freshConv
+
+                    val builder = StringBuilder()
+                    freshConv.sendMessageAsync(userPrompt).collect { chunk ->
+                        val textChunk = chunk.toString()
+                        if (textChunk.isNotEmpty()) {
+                            builder.append(textChunk)
+                            onChunk(builder.toString())
+                        }
+                    }
+                    Result.success(builder.toString())
+                }
+
+                activeMediaPipe != null -> {
+                    val combined = "$systemPrompt\n\nयूज़र: $userPrompt\nरानी:"
+                    val reply = activeMediaPipe.generateResponse(combined).orEmpty()
+                    onChunk(reply)
+                    Result.success(reply)
+                }
+
+                activeLlama != null -> {
+                    val completion = Llama.complete(
+                        model = activeLlama,
+                        prompt = userPrompt,
+                        systemPrompt = systemPrompt,
+                        maxTokens = maxNewTokens.coerceIn(64, 1024)
+                    )
+                    val reply = completion.text
+                    onChunk(reply)
+                    Result.success(reply)
+                }
+
+                else -> Result.failure(IllegalStateException("कोई सक्रिय रनटाइम उपलब्ध नहीं है।"))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Local inference error", e)
+            Result.failure(Exception("लोकल LLM त्रुटि: ${e.localizedMessage ?: "अज्ञात समस्या"}"))
+        } finally {
+            _status.update { it.copy(isGenerating = false) }
         }
     }
 
@@ -487,42 +621,24 @@ class LocalLlmCodingEngine(private val appContext: Context) {
         prompt: String,
         language: String,
         onChunk: (String) -> Unit
-    ): Result<String> = withContext(engineDispatcher) {
-        val activeConv = conversation
-            ?: return@withContext Result.failure(IllegalStateException("कोई लोकल न्यूरल ब्रेन लोड नहीं है।"))
+    ): Result<String> {
+        val formattedPrompt = """
+            भाषा / टारगेट: $language
+            अनुरोध: $prompt
 
-        _status.update { it.copy(isGenerating = true, errorMessage = null) }
-        val builder = StringBuilder()
-
-        try {
-            val formattedPrompt = """
-                भाषा / टारगेट: $language
-                अनुरोध: $prompt
-
-                साफ़, सही और चलने वाला $language कोड दें, फिर आसान हिंदी में समझाएं।
-            """.trimIndent()
-
-            activeConv.sendMessageAsync(formattedPrompt).collect { chunk ->
-                val textChunk = chunk.toString()
-                if (textChunk.isNotEmpty()) {
-                    builder.append(textChunk)
-                    onChunk(builder.toString())
-                }
-            }
-            Result.success(builder.toString())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.e(TAG, "Inference error", e)
-            Result.failure(Exception("कोडिंग ब्रेन त्रुटि: ${e.localizedMessage ?: "अज्ञात समस्या"}"))
-        } finally {
-            _status.update { it.copy(isGenerating = false) }
-        }
+            साफ़, सही और चलने वाला $language कोड दें, फिर आसान हिंदी में समझाएं।
+        """.trimIndent()
+        return generateWithSystemPrompt(
+            systemPrompt = LocalCodingBrainCatalog.CODING_SYSTEM_INSTRUCTION,
+            userPrompt = formattedPrompt,
+            maxNewTokens = 768,
+            onChunk = onChunk
+        )
     }
 
     fun stopGeneration() {
         engineScope.launch {
-            runCatching { conversation?.cancelProcess() }
+            runCatching { litertConversation?.cancelProcess() }
             _status.update { it.copy(isGenerating = false) }
         }
     }
@@ -530,17 +646,24 @@ class LocalLlmCodingEngine(private val appContext: Context) {
     private suspend fun releaseInternalLocked() {
         var waitCycles = 0
         while (_status.value.isGenerating && waitCycles < 30) {
-            runCatching { conversation?.cancelProcess() }
+            runCatching { litertConversation?.cancelProcess() }
             delay(100)
             waitCycles++
         }
-        runCatching { conversation?.close() }
-        conversation = null
-        runCatching { engine?.close() }
-        engine = null
+        runCatching { litertConversation?.close() }
+        litertConversation = null
+        runCatching { litertEngine?.close() }
+        litertEngine = null
+        runCatching { mediaPipeLlm?.close() }
+        mediaPipeLlm = null
+        llamaModel?.let { model ->
+            runCatching { Llama.releaseModel(model) }
+        }
+        llamaModel = null
         _status.update {
             it.copy(
                 loadedBrainId = null,
+                loadedFormat = null,
                 isGenerating = false
             )
         }

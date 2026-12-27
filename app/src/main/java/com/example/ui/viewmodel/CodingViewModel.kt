@@ -12,7 +12,8 @@ import com.example.ui.ai.AiRepository
 import com.example.ui.ai.AiRepositoryImpl
 import com.example.ui.ai.CodingBrainStatus
 import com.example.ui.ai.ComputeBackendOption
-import com.example.ui.ai.LocalLlmCodingEngine
+import com.example.ui.ai.OtaUpdateManager
+import com.example.ui.ai.SharedLocalLlmHolder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,7 +28,7 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
     private val snippetDao = db.snippetDao()
     private val preferencesManager = PreferencesManager(application)
     private val aiRepository: AiRepository = AiRepositoryImpl()
-    private val localBrainEngine = LocalLlmCodingEngine(application.applicationContext)
+    private val localBrainEngine = SharedLocalLlmHolder.get(application)
 
     val userSettings: StateFlow<UserSettings> = preferencesManager.userSettingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -61,7 +62,9 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
 
     fun downloadSelectedBrain() {
         val spec = brainStatus.value.selectedBrain
-        localBrainEngine.downloadBrain(spec)
+        val wifiOnly = userSettings.value.wifiOnlyDownload
+        val wifiOk = !wifiOnly || OtaUpdateManager.isWifiConnected(getApplication())
+        localBrainEngine.downloadBrain(spec, wifiCheckPassed = wifiOk)
     }
 
     fun cancelDownload() {
@@ -74,7 +77,8 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
 
     fun loadSelectedBrain() {
         val spec = brainStatus.value.selectedBrain
-        localBrainEngine.loadBrain(spec, brainStatus.value.preferredBackend)
+        val maxCtx = userSettings.value.maxContextTokens.coerceIn(512, 2048)
+        localBrainEngine.loadBrain(spec, brainStatus.value.preferredBackend, maxContextTokens = maxCtx)
     }
 
     fun unloadBrain() {
@@ -98,7 +102,7 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
             if (currentBrain.hasAnyLoadedBrain) {
                 val activeSpec = currentBrain.brains.firstOrNull { it.id == currentBrain.loadedBrainId }
                 _activeSourceLabel.value =
-                    "${activeSpec?.displayName ?: "लोकल कोडिंग ब्रेन"} (${currentBrain.loadedBackend.labelHindi})"
+                    "${activeSpec?.displayName ?: "लोकल कोडिंग ब्रेन"} (${activeSpec?.format?.runtimeLabelHindi ?: "Local"})"
                 _generatedCode.value = ""
 
                 val result = localBrainEngine.generateCodeStreaming(
@@ -119,9 +123,9 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
             } else {
                 val settings = userSettings.value
                 _activeSourceLabel.value = if (settings.offlineMode) {
-                    "तुरंत ऑफ़लाइन कोड इंजन"
+                    "ऑफ़लाइन कोड टेम्पलेट (मॉडल लोड करें)"
                 } else {
-                    "जेमिनी ऑनलाइन AI"
+                    "ऑनलाइन ${settings.modelName}"
                 }
 
                 val result = aiRepository.generateCodeAssistant(
@@ -168,10 +172,5 @@ class CodingViewModel(application: Application) : AndroidViewModel(application) 
     fun clearError() {
         _errorMessage.value = null
         localBrainEngine.clearError()
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        localBrainEngine.shutdown()
     }
 }

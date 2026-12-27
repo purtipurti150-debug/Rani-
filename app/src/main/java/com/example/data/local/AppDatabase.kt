@@ -5,18 +5,31 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.data.model.ChatMessage
+import com.example.data.model.ChatSession
 import com.example.data.model.CodeSnippet
+import com.example.data.model.LearnedRule
+import com.example.data.model.RagKnowledgeChunk
 import com.example.data.model.UserMemory
 
 @Database(
-    entities = [ChatMessage::class, CodeSnippet::class, UserMemory::class],
-    version = 3,
+    entities = [
+        ChatSession::class,
+        ChatMessage::class,
+        CodeSnippet::class,
+        UserMemory::class,
+        LearnedRule::class,
+        RagKnowledgeChunk::class
+    ],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun sessionDao(): SessionDao
     abstract fun chatDao(): ChatDao
     abstract fun snippetDao(): SnippetDao
     abstract fun memoryDao(): MemoryDao
+    abstract fun learnedRuleDao(): LearnedRuleDao
+    abstract fun ragDao(): RagDao
 
     companion object {
         @Volatile

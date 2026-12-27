@@ -192,7 +192,7 @@ fun LocalCodingBrainCard(
                         }
                     }
                     Text(
-                        text = "${spec.parameterCount} • ~${spec.approxSizeMb} MB",
+                        text = "${spec.parameterCount} • ${spec.format.extension} • ~${spec.approxSizeMb} MB",
                         fontSize = 10.sp,
                         color = RaniTextSecondary
                     )
@@ -481,13 +481,13 @@ fun LocalCodingBrainCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Default.FolderOpen,
-                        contentDescription = ".litertlm फ़ाइल चुनें",
+                        contentDescription = "मॉडल फ़ाइल चुनें",
                         tint = RaniNeonViolet,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = ".litertlm चुनें",
+                        text = "फ़ाइल चुनें",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary

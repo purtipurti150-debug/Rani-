@@ -17,15 +17,23 @@ data class Content(
 )
 
 @JsonClass(generateAdapter = true)
+data class InlineData(
+    @param:Json(name = "mimeType") val mimeType: String,
+    @param:Json(name = "data") val data: String
+)
+
+@JsonClass(generateAdapter = true)
 data class Part(
-    @param:Json(name = "text") val text: String
+    @param:Json(name = "text") val text: String? = null,
+    @param:Json(name = "inlineData") val inlineData: InlineData? = null
 )
 
 @JsonClass(generateAdapter = true)
 data class GenerationConfig(
-    @param:Json(name = "temperature") val temperature: Float? = 0.8f,
+    @param:Json(name = "temperature") val temperature: Float? = 0.78f,
     @param:Json(name = "topK") val topK: Int? = 40,
-    @param:Json(name = "topP") val topP: Float? = 0.95f
+    @param:Json(name = "topP") val topP: Float? = 0.95f,
+    @param:Json(name = "maxOutputTokens") val maxOutputTokens: Int? = null
 )
 
 @JsonClass(generateAdapter = true)
@@ -61,33 +69,28 @@ data class GeminiModelInfo(
 )
 
 /**
- * Current official Google Gemini API models (Gemini 4, Helium, 3.x, and 2.5 active tiers).
+ * Valid Google Gemini API models catalog.
+ * Note: gemini-2.5-flash and gemini-2.5-pro are valid active models and must NOT be blocked.
  */
 object GeminiModelCatalog {
-    const val DEFAULT_MODEL = "gemini-3.8-flash"
+    const val DEFAULT_MODEL = "gemini-2.5-flash"
 
     val defaultModels: List<String> = listOf(
-        "gemini-3.8-flash",
+        "gemini-2.5-flash",
         "gemini-4-hydrogen",
         "gemini-helium",
-        "gemini-4-neon",
-        "gemini-4-carbon",
-        "gemini-3.7-flash",
-        "gemini-3.6-flash",
-        "gemini-3.5-flash-lite",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-lite",
+        "gemini-3.8-flash",
         "gemini-3.1-pro-preview",
         "gemini-3-flash-preview",
-        "gemini-2.5-flash-lite"
+        "gemini-2.0-flash"
     )
 
     private val deprecatedModels = setOf(
-        "gemini-1.5-flash",
-        "gemini-1.5-pro",
-        "gemini-1.5-flash-8b",
         "gemini-1.0-pro",
         "gemini-pro",
-        "gemini-2.5-pro",
-        "gemini-2.5-flash"
+        "gemini-1.5-flash-8b"
     )
 
     fun migrateIfDeprecated(modelId: String?): String {

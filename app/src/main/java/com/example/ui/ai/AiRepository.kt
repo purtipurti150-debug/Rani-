@@ -6,13 +6,17 @@ import com.example.data.ai.GeminiResponse
 import com.example.data.ai.Part
 import com.example.data.ai.RaniPersonality
 import com.example.data.model.ChatMessage
+import com.example.data.model.LearnedRule
+import com.example.data.model.RagKnowledgeChunk
+import com.example.data.model.ResponseLengthMode
+import com.example.data.model.UserMemory
 import com.example.data.model.UserSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
 
 /**
- * Base AI Repository interface for communicating with Google Gemini AI models.
+ * Unified AI Repository Interface for Online Gemini + Offline Local LLM Orchestration.
  */
 interface AiRepository {
     fun resolveApiKey(settings: UserSettings): String
@@ -28,7 +32,11 @@ interface AiRepository {
         prompt: String,
         history: List<ChatMessage>,
         settings: UserSettings,
-        memories: List<com.example.data.model.UserMemory> = emptyList()
+        memories: List<UserMemory> = emptyList(),
+        learnedRules: List<LearnedRule> = emptyList(),
+        ragChunks: List<RagKnowledgeChunk> = emptyList(),
+        imageBase64: String? = null,
+        imageMimeType: String = "image/jpeg"
     ): Result<RaniPersonality.ParsedResponse>
 
     suspend fun generateCodeAssistant(
@@ -38,10 +46,6 @@ interface AiRepository {
     ): Result<String>
 }
 
-/**
- * Default implementation of [AiRepository] utilizing [GeminiClient]
- * with live model discovery and automatic 404 model fallback.
- */
 class AiRepositoryImpl(
     private val client: GeminiClient = GeminiClient()
 ) : AiRepository {
@@ -60,7 +64,10 @@ class AiRepositoryImpl(
         apiKey: String,
         prompt: String,
         systemInstruction: String? = null,
-        historyContents: List<Content> = emptyList()
+        historyContents: List<Content> = emptyList(),
+        imageBase64: String? = null,
+        imageMimeType: String = "image/jpeg",
+        maxOutputTokens: Int? = null
     ): Pair<String, Response<GeminiResponse>> {
         val primaryModel = GeminiModelCatalog.migrateIfDeprecated(requestedModel)
         var response = client.generateContent(
@@ -68,22 +75,21 @@ class AiRepositoryImpl(
             apiKey = apiKey,
             prompt = prompt,
             systemInstruction = systemInstruction,
-            historyContents = historyContents
+            historyContents = historyContents,
+            imageBase64 = imageBase64,
+            imageMimeType = imageMimeType,
+            maxOutputTokens = maxOutputTokens
         )
 
         if (response.isSuccessful || response.code() != 404) {
             return primaryModel to response
         }
 
-        // Model returned 404 -> discover live models from API and retry with active candidates
+        // Model returned 404 -> discover active models from Google API and try safe fallback candidates
         val liveModels = client.fetchAvailableModels(apiKey).getOrNull().orEmpty()
-        val fallbackPool = (liveModels + listOf(
-            "gemini-3.8-flash",
-            "gemini-4-hydrogen",
-            "gemini-helium",
-            "gemini-3.5-flash-lite",
-            "gemini-2.5-flash-lite"
-        )).distinct().filter { it != primaryModel }
+        val fallbackPool = (listOf("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-4-hydrogen") + liveModels)
+            .distinct()
+            .filter { it != primaryModel }
 
         for (candidate in fallbackPool.take(3)) {
             val retryResp = client.generateContent(
@@ -91,7 +97,10 @@ class AiRepositoryImpl(
                 apiKey = apiKey,
                 prompt = prompt,
                 systemInstruction = systemInstruction,
-                historyContents = historyContents
+                historyContents = historyContents,
+                imageBase64 = imageBase64,
+                imageMimeType = imageMimeType,
+                maxOutputTokens = maxOutputTokens
             )
             if (retryResp.isSuccessful) {
                 return candidate to retryResp
@@ -104,27 +113,48 @@ class AiRepositoryImpl(
     }
 
     override suspend fun testConnection(apiKey: String, model: String): Result<String> = withContext(Dispatchers.IO) {
-        val resolvedKey = if (apiKey.isNotBlank()) apiKey else client.getEffectiveApiKey(null)
+        val resolvedKey = if (apiKey.isNotBlank()) client.getEffectiveApiKey(apiKey) else client.getEffectiveApiKey(null)
         if (resolvedKey.isBlank()) {
-            return@withContext Result.failure(Exception("API Key khali hai! Kripya valid Google Gemini API key dalein."))
+            return@withContext Result.failure(
+                Exception("API कुंजी खाली है! कृपया Google AI Studio से प्राप्त वैध कुंजी (AIza...) डालें।")
+            )
         }
 
+        // Step 1: Validate key directly via v1beta/models endpoint (instant, accurate)
+        val liveModelsResult = client.fetchAvailableModels(resolvedKey)
+        if (liveModelsResult.isFailure) {
+            return@withContext Result.failure(
+                liveModelsResult.exceptionOrNull() ?: Exception("API कुंजी मान्य नहीं है।")
+            )
+        }
+
+        val liveModels = liveModelsResult.getOrNull().orEmpty()
+        val targetModel = GeminiModelCatalog.migrateIfDeprecated(model)
+        val effectiveModel = if (liveModels.isNotEmpty() && targetModel !in liveModels) {
+            liveModels.first()
+        } else {
+            targetModel
+        }
+
+        // Step 2: Run one quick test generation
         try {
             val (usedModel, response) = executeWithModelFallback(
-                requestedModel = model,
+                requestedModel = effectiveModel,
                 apiKey = resolvedKey,
-                prompt = "Say hello to RANI AI in one word."
+                prompt = "नमस्ते, सिर्फ़ एक छोटे वाक्य में उत्तर दो।",
+                maxOutputTokens = 48
             )
 
             if (response.isSuccessful) {
-                val candidateText = response.body()?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
-                Result.success("${candidateText ?: "Connected!"} (via $usedModel)")
+                val candidateText = response.body()?.candidates?.firstOrNull()?.content?.parts
+                    ?.firstOrNull { !it.text.isNullOrBlank() }?.text
+                Result.success("${candidateText ?: "कनेक्शन सफल!"} (मॉडल: $usedModel, कुल ${liveModels.size} मॉडल उपलब्ध)")
             } else {
-                val errorMsg = response.errorBody()?.string() ?: "HTTP ${response.code()}"
-                Result.failure(Exception("API Connection Failed (${response.code()}): $errorMsg"))
+                val errMsg = GeminiClient.parseErrorBody(response.code(), response.errorBody()?.string())
+                Result.failure(Exception(errMsg))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Network error: ${e.localizedMessage ?: "Unable to connect"}"))
+            Result.failure(Exception("नेटवर्क त्रुटि: ${e.localizedMessage ?: "इंटरनेट जांचें"}"))
         }
     }
 
@@ -132,23 +162,16 @@ class AiRepositoryImpl(
         prompt: String,
         history: List<ChatMessage>,
         settings: UserSettings,
-        memories: List<com.example.data.model.UserMemory>
+        memories: List<UserMemory>,
+        learnedRules: List<LearnedRule>,
+        ragChunks: List<RagKnowledgeChunk>,
+        imageBase64: String?,
+        imageMimeType: String
     ): Result<RaniPersonality.ParsedResponse> = withContext(Dispatchers.Default) {
-        if (settings.offlineMode) {
-            return@withContext Result.success(
-                OfflineRaniEngine.generateReply(
-                    prompt = prompt,
-                    history = history,
-                    settings = settings,
-                    memories = if (settings.memoryEnabled) memories else emptyList()
-                )
-            )
-        }
-
         val apiKey = resolveApiKey(settings)
         if (apiKey.isBlank()) {
             return@withContext Result.failure(
-                Exception("API_KEY_MISSING: Gemini API key set nahi hai. Kripya Settings mein jakar apni Gemini API key save karein.")
+                Exception("API कुंजी सेट नहीं है। सेटिंग्स में वैध Gemini API कुंजी जोड़ें या ऑफ़लाइन लोकल LLM (.litertlm / .task / .gguf) लोड करें।")
             )
         }
 
@@ -156,47 +179,56 @@ class AiRepositoryImpl(
             val systemPrompt = RaniPersonality.buildSystemInstruction(
                 persona = settings.persona,
                 language = settings.language,
-                memories = if (settings.memoryEnabled) memories else emptyList()
+                lengthMode = settings.responseLengthMode,
+                memories = if (settings.memoryEnabled) memories else emptyList(),
+                learnedRules = learnedRules,
+                ragChunks = ragChunks,
+                customSystemPrompt = settings.customSystemPrompt
             )
 
             val historyContents = mutableListOf<Content>()
             if (settings.memoryEnabled) {
                 history.takeLast(10).forEach { msg ->
                     val role = if (msg.sender == "USER") "user" else "model"
-                    historyContents.add(Content(role = role, parts = listOf(Part(msg.text))))
+                    if (msg.text.isNotBlank()) {
+                        historyContents.add(Content(role = role, parts = listOf(Part(text = msg.text))))
+                    }
                 }
             }
 
-            val (_, response) = executeWithModelFallback(
+            val maxTokens = when (settings.responseLengthMode) {
+                ResponseLengthMode.SHORT_FAST -> 240
+                ResponseLengthMode.DETAILED_FRIENDLY -> 1024
+            }
+
+            val (usedModel, response) = executeWithModelFallback(
                 requestedModel = settings.modelName,
                 apiKey = apiKey,
                 prompt = prompt,
                 systemInstruction = systemPrompt,
-                historyContents = historyContents
+                historyContents = historyContents,
+                imageBase64 = imageBase64,
+                imageMimeType = imageMimeType,
+                maxOutputTokens = maxTokens
             )
 
             if (response.isSuccessful) {
-                val text = response.body()?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
+                val text = response.body()?.candidates?.firstOrNull()?.content?.parts
+                    ?.firstOrNull { !it.text.isNullOrBlank() }?.text
                 if (!text.isNullOrBlank()) {
-                    Result.success(RaniPersonality.parseResponse(text))
+                    Result.success(RaniPersonality.parseResponse(text, engineLabel = usedModel))
                 } else {
-                    Result.failure(Exception("RANI ko response generate karne mein issue aaya. Please dobara try karein."))
+                    Result.failure(Exception("Gemini से खाली उत्तर मिला। कृपया दोबारा प्रयास करें।"))
                 }
             } else {
-                val code = response.code()
-                val errBody = response.errorBody()?.string() ?: ""
-                val friendlyMessage = when (code) {
-                    400 -> "API Request invalid hai. Kripya check karein model name sahi hai ya nahi."
-                    401, 403 -> "API Key galat ya unauthorized hai. Settings mein jakar key verify karein."
-                    404 -> "Selected Gemini model ab available nahi hai (404). Settings mein 'Fetch Live Models' dabakar naya model chunein."
-                    429 -> "Gemini API Quota exceed ho gaya hai. Thodi der baad try karein."
-                    500, 503 -> "Google Gemini server temporary busy hai. Kripya punah prayas karein."
-                    else -> "API Error ($code): $errBody"
-                }
+                val friendlyMessage = GeminiClient.parseErrorBody(
+                    response.code(),
+                    response.errorBody()?.string()
+                )
                 Result.failure(Exception(friendlyMessage))
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Network error: ${e.localizedMessage ?: "Internet connection check karein."}"))
+            Result.failure(Exception("नेटवर्क त्रुटि: ${e.localizedMessage ?: "इंटरनेट कनेक्शन जांचें।"}"))
         }
     }
 
@@ -217,17 +249,13 @@ class AiRepositoryImpl(
 
         val apiKey = resolveApiKey(settings)
         if (apiKey.isBlank()) {
-            return@withContext Result.failure(Exception("Gemini API Key missing. Please configure it in Settings."))
+            return@withContext Result.failure(
+                Exception("Gemini API कुंजी सेट नहीं है। सेटिंग्स में कुंजी डालें या ऊपर से 1.5B लोकल कोडिंग ब्रेन लोड करें।")
+            )
         }
 
         try {
-            val systemPrompt = """
-                You are RANI Coding Assistant — an expert developer in Kotlin, Android Jetpack Compose, Termux, Python, JavaScript, and systems programming.
-                Respond with clean, production-grade, well-formatted code snippets.
-                Explain the logic simply in Hinglish or English.
-                If relevant to Android or Termux, provide exact command instructions to test or build.
-            """.trimIndent()
-
+            val systemPrompt = LocalCodingBrainCatalog.CODING_SYSTEM_INSTRUCTION
             val (_, response) = executeWithModelFallback(
                 requestedModel = settings.modelName,
                 apiKey = apiKey,
@@ -236,13 +264,16 @@ class AiRepositoryImpl(
             )
 
             if (response.isSuccessful) {
-                val text = response.body()?.candidates?.firstOrNull()?.content?.parts?.firstOrNull()?.text
-                Result.success(text ?: "// No code generated")
+                val text = response.body()?.candidates?.firstOrNull()?.content?.parts
+                    ?.firstOrNull { !it.text.isNullOrBlank() }?.text
+                Result.success(text ?: "// कोई कोड प्राप्त नहीं हुआ")
             } else {
-                Result.failure(Exception("Code generation failed: ${response.code()} ${response.message()}"))
+                Result.failure(
+                    Exception(GeminiClient.parseErrorBody(response.code(), response.errorBody()?.string()))
+                )
             }
         } catch (e: Exception) {
-            Result.failure(Exception("Code assistant error: ${e.localizedMessage}"))
+            Result.failure(Exception("कोड असिस्टेंट त्रुटि: ${e.localizedMessage}"))
         }
     }
 }
