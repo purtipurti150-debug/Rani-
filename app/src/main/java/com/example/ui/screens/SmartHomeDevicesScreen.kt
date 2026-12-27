@@ -1,8 +1,8 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +47,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,8 +58,6 @@ import com.example.ui.theme.RaniCardSurface
 import com.example.ui.theme.RaniDarkBackground
 import com.example.ui.theme.RaniDeepSurface
 import com.example.ui.theme.RaniElectricCyan
-import com.example.ui.theme.RaniHotPink
-import com.example.ui.theme.RaniNeonViolet
 import com.example.ui.theme.RaniSuccess
 import com.example.ui.theme.RaniTextMuted
 import com.example.ui.theme.RaniTextPrimary
@@ -73,6 +70,10 @@ fun SmartHomeDevicesScreen(
     viewModel: RaniViewModel,
     onBack: () -> Unit
 ) {
+    BackHandler {
+        onBack()
+    }
+
     val smartHomeBridge = viewModel.smartHomeBridge
     val devices by smartHomeBridge.devices.collectAsState()
 
@@ -89,7 +90,7 @@ fun SmartHomeDevicesScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Smart Home IoT",
+                            text = "स्मार्ट होम IoT",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniTextPrimary
@@ -103,7 +104,7 @@ fun SmartHomeDevicesScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -118,7 +119,6 @@ fun SmartHomeDevicesScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Voice command tip banner
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -141,13 +141,13 @@ fun SmartHomeDevicesScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "Voice IoT Control",
+                            text = "आवाज़ से स्मार्ट होम नियंत्रण",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniElectricCyan
                         )
                         Text(
-                            text = "Say: 'Turn on living room light' or 'Set AC to 22 degrees'",
+                            text = "बोलें: 'लिविंग रूम लाइट चालू करो' या 'AC 22 डिग्री करो'",
                             fontSize = 11.sp,
                             color = RaniTextSecondary
                         )
@@ -155,7 +155,6 @@ fun SmartHomeDevicesScreen(
                 }
             }
 
-            // Devices Grid
             LazyVerticalGrid(
                 columns = GridCells.Fixed(1),
                 contentPadding = PaddingValues(16.dp),
@@ -230,10 +229,10 @@ fun SmartDeviceCard(
                         )
                         Text(
                             text = if (device.isOn) {
-                                if (device.type == DeviceType.THERMOSTAT) "Active (${device.level}°C)"
-                                else if (device.type == DeviceType.LIGHT) "ON (${device.level}%)"
-                                else "Status: ON"
-                            } else "Status: OFF",
+                                if (device.type == DeviceType.THERMOSTAT) "चालू (${device.level}°C)"
+                                else if (device.type == DeviceType.LIGHT) "चालू (${device.level}%)"
+                                else "स्थिति: चालू"
+                            } else "स्थिति: बंद",
                             fontSize = 12.sp,
                             color = if (device.isOn) RaniSuccess else RaniTextMuted
                         )
@@ -253,7 +252,6 @@ fun SmartDeviceCard(
                 )
             }
 
-            // If thermostat or dimmable light, show slider
             if (device.isOn && (device.type == DeviceType.THERMOSTAT || device.type == DeviceType.LIGHT)) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Column {
@@ -262,7 +260,7 @@ fun SmartDeviceCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (device.type == DeviceType.THERMOSTAT) "Target Temperature" else "Brightness Level",
+                            text = if (device.type == DeviceType.THERMOSTAT) "लक्ष्य तापमान" else "रोशनी का स्तर",
                             fontSize = 11.sp,
                             color = RaniTextSecondary
                         )

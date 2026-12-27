@@ -1,13 +1,14 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Launch
@@ -87,28 +87,28 @@ fun DeviceToolsScreen(
 
     val tools = remember {
         listOf(
-            DeviceToolItem("Wi-Fi Settings", "Configure wireless networks", Icons.Default.Wifi, RaniElectricCyan) {
+            DeviceToolItem("वाई-फ़ाई सेटिंग्स", "वायरलेस नेटवर्क प्रबंधित करें", Icons.Default.Wifi, RaniElectricCyan) {
                 helper.openWifiSettings()
             },
-            DeviceToolItem("Bluetooth", "Manage wireless audio & devices", Icons.Default.Bluetooth, RaniNeonViolet) {
+            DeviceToolItem("ब्लूटूथ", "ऑडियो व अन्य डिवाइस जोड़ें", Icons.Default.Bluetooth, RaniNeonViolet) {
                 helper.openBluetoothSettings()
             },
-            DeviceToolItem("Display & Brightness", "Dark mode & screen timeout", Icons.Default.Brightness6, RaniWarning) {
+            DeviceToolItem("डिस्प्ले व ब्राइटनेस", "डार्क मोड और स्क्रीन समय", Icons.Default.Brightness6, RaniWarning) {
                 helper.openDisplaySettings()
             },
-            DeviceToolItem("Battery Saver", "Power mode & battery health", Icons.Default.BatteryChargingFull, RaniSuccess) {
+            DeviceToolItem("बैटरी सेवर", "पावर मोड और बैटरी स्वास्थ्य", Icons.Default.BatteryChargingFull, RaniSuccess) {
                 helper.openBatterySettings()
             },
-            DeviceToolItem("Sound & Haptics", "Volume, ringtone & alarms", Icons.AutoMirrored.Filled.VolumeUp, RaniNeonPink) {
+            DeviceToolItem("आवाज़ और वाइब्रेशन", "वॉल्यूम, रिंगटोन और अलार्म", Icons.AutoMirrored.Filled.VolumeUp, RaniNeonPink) {
                 helper.openSoundSettings()
             },
-            DeviceToolItem("Alarms & Clock", "Set wakeup alarms & timers", Icons.Default.Alarm, RaniHotPink) {
+            DeviceToolItem("अलार्म और घड़ी", "सुबह का अलार्म व टाइमर लगाएं", Icons.Default.Alarm, RaniHotPink) {
                 helper.openAlarmClock()
             },
-            DeviceToolItem("Manage Installed Apps", "View permissions & app storage", Icons.Default.Apps, RaniElectricCyan) {
+            DeviceToolItem("इंस्टॉल किए गए ऐप्स", "अनुमतियाँ और स्टोरेज देखें", Icons.Default.Apps, RaniElectricCyan) {
                 helper.openAppSettings()
             },
-            DeviceToolItem("Main System Settings", "Full Android phone settings", Icons.Default.Settings, RaniTextSecondary) {
+            DeviceToolItem("मुख्य फ़ोन सेटिंग्स", "पूरे एंड्रॉयड फ़ोन की सेटिंग्स", Icons.Default.Settings, RaniTextSecondary) {
                 helper.openSystemSettings()
             }
         )
@@ -119,7 +119,7 @@ fun DeviceToolsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Device Tools & Automation ⚡",
+                        text = "फ़ोन टूल्स व ऑटोमेशन ⚡",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -132,7 +132,7 @@ fun DeviceToolsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -149,7 +149,6 @@ fun DeviceToolsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            // Screen Touch & Automation Advisory
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,7 +170,7 @@ fun DeviceToolsScreen(
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "Screen Touch & Accessibility Automation",
+                            text = "स्क्रीन ऑटोमेशन और एक्सेसिबिलिटी",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniElectricCyan
@@ -179,7 +178,7 @@ fun DeviceToolsScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Android OS security prevents any app from clicking other screens arbitrarily without manual user permission. To allow screen touch automation, Android Accessibility Service must be enabled in Android Settings.",
+                        text = "एंड्रॉयड सुरक्षा के कारण कोई भी ऐप आपकी अनुमति के बिना दूसरी स्क्रीन नहीं चला सकता। स्मार्ट ऑटोमेशन के लिए फ़ोन की एक्सेसिबिलिटी सेटिंग्स खोल सकते हैं।",
                         fontSize = 11.sp,
                         color = RaniTextPrimary,
                         lineHeight = 16.sp
@@ -187,14 +186,15 @@ fun DeviceToolsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(RaniElectricCyan)
                             .clickable { helper.openAccessibilitySettings() }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Open Accessibility Settings",
+                            text = "एक्सेसिबिलिटी सेटिंग्स खोलें",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniDarkBackground
@@ -208,7 +208,7 @@ fun DeviceToolsScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "SYSTEM SHORTCUTS",
+                text = "फ़ोन शॉर्टकट्स",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 color = RaniTextSecondary
@@ -242,13 +242,12 @@ fun DeviceToolsScreen(
                         Text(text = item.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
                         Text(text = item.description, fontSize = 11.sp, color = RaniTextSecondary)
                     }
-                    Icon(imageVector = Icons.AutoMirrored.Filled.Launch, contentDescription = "Launch", tint = RaniTextSecondary, modifier = Modifier.size(16.dp))
+                    Icon(imageVector = Icons.AutoMirrored.Filled.Launch, contentDescription = "खोलें", tint = RaniTextSecondary, modifier = Modifier.size(16.dp))
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Privacy & Zero Tracking Guarantee
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -258,7 +257,7 @@ fun DeviceToolsScreen(
                 Icon(Icons.Default.Security, contentDescription = null, tint = RaniSuccess, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "RANI respects your privacy. No screen spying or background telemetry.",
+                    text = "रानी आपकी गोपनीयता का सम्मान करती है। कोई बैकग्राउंड डेटा बाहर नहीं भेजा जाता।",
                     fontSize = 11.sp,
                     color = RaniTextSecondary
                 )

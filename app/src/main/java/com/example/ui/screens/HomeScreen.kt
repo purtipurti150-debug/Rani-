@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,14 +69,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.example.R
 import com.example.ui.components.OrbState
 import com.example.ui.components.RaniGlowingOrb
 import com.example.ui.components.VoiceWaveVisualizer
@@ -128,7 +132,7 @@ fun HomeScreen(
         if (isGranted) {
             viewModel.startListening()
         } else {
-            Toast.makeText(context, "Microphone permission zaroori hai voice ke liye.", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "आवाज़ से बात करने के लिए माइक्रोफ़ोन की अनुमति ज़रूरी है।", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -153,22 +157,22 @@ fun HomeScreen(
 
     val quickActions = remember(userSettings.offlineMode) {
         listOf(
-            ActionCardItem("Talk with RANI", "Offline Voice & Chat", Icons.Default.ChatBubble, RaniNeonViolet, Screen.Chat, "action_talk"),
-            ActionCardItem("Open Apps", "Launch Installed Apps", Icons.Default.Apps, RaniElectricCyan, Screen.AppLauncher, "action_apps"),
+            ActionCardItem("रानी से बात करें", "ऑफ़लाइन वॉइस व स्मार्ट चैट", Icons.Default.ChatBubble, RaniNeonViolet, Screen.Chat, "action_talk"),
+            ActionCardItem("ऐप्स खोलें", "फ़ोन के ऐप्स चलाएं", Icons.Default.Apps, RaniElectricCyan, Screen.AppLauncher, "action_apps"),
             ActionCardItem(
-                if (userSettings.offlineMode) "Offline Music" else "YouTube Music",
-                if (userSettings.offlineMode) "Local Player & Beats" else "Play Songs & Artists",
+                if (userSettings.offlineMode) "ऑफ़लाइन संगीत" else "यूट्यूब संगीत",
+                if (userSettings.offlineMode) "लोकल प्लेयर व मधुर धुनें" else "गाने खोजें व सुनें",
                 Icons.Default.MusicNote,
                 RaniHotPink,
                 Screen.YouTubeMusic,
                 "action_music"
             ),
-            ActionCardItem("Smart Home IoT", "Lights, AC, Thermostat", Icons.Default.Widgets, RaniElectricCyan, Screen.SmartHome, "action_smarthome"),
-            ActionCardItem("Coding Assistant", "Offline Code Generator", Icons.Default.Code, RaniNeonPink, Screen.CodingAssistant, "action_coding"),
-            ActionCardItem("Device Tools", "Shortcuts & Toggles", Icons.Default.Widgets, RaniElectricCyan, Screen.DeviceTools, "action_device"),
-            ActionCardItem("Termux Guide", "Build APK on Phone", Icons.Default.Terminal, RaniNeonViolet, Screen.CodingAssistant, "action_termux"),
-            ActionCardItem("Chat Memory", "Saved History & Code", Icons.Default.History, RaniNeonPink, Screen.History, "action_history"),
-            ActionCardItem("Settings & Brain", "Offline Mode & Voice", Icons.Default.Settings, RaniTextSecondary, Screen.Settings, "action_settings")
+            ActionCardItem("स्मार्ट होम IoT", "लाइट, एसी और उपकरण नियंत्रण", Icons.Default.Widgets, RaniElectricCyan, Screen.SmartHome, "action_smarthome"),
+            ActionCardItem("कोडिंग असिस्टेंट", "ऑफ़लाइन कोड जेनरेटर", Icons.Default.Code, RaniNeonPink, Screen.CodingAssistant, "action_coding"),
+            ActionCardItem("फ़ोन टूल्स", "त्वरित शॉर्टकट्स व सेटिंग्स", Icons.Default.Widgets, RaniElectricCyan, Screen.DeviceTools, "action_device"),
+            ActionCardItem("टर्मक्स गाइड", "फ़ोन पर APK बनाएं", Icons.Default.Terminal, RaniNeonViolet, Screen.CodingAssistant, "action_termux"),
+            ActionCardItem("मेमोरी व इतिहास", "पुरानी चैट व सेव बातें", Icons.Default.History, RaniNeonPink, Screen.History, "action_history"),
+            ActionCardItem("सेटिंग्स व ब्रेन", "ऑफ़लाइन मोड व आवाज़", Icons.Default.Settings, RaniTextSecondary, Screen.Settings, "action_settings")
         )
     }
 
@@ -179,13 +183,27 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(10.dp)
+                                .size(34.dp)
                                 .clip(CircleShape)
-                                .background(RaniSuccess)
-                        )
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(RaniNeonViolet, RaniElectricCyan, RaniNeonPink)
+                                    )
+                                )
+                                .padding(2.dp)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.user_logo_photo),
+                                contentDescription = "ऐप लोगो",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
+                            )
+                        }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "RANI AI",
+                            text = "रानी AI",
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
                             color = RaniTextPrimary
@@ -193,7 +211,6 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    // Current Brain / Mode Pill
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
@@ -206,7 +223,7 @@ fun HomeScreen(
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = if (userSettings.offlineMode) "OFFLINE AI" else userSettings.modelName.replace("gemini-", ""),
+                            text = if (userSettings.offlineMode) "ऑफ़लाइन ब्रेन" else userSettings.modelName.replace("gemini-", ""),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = if (userSettings.offlineMode) RaniSuccess else RaniElectricCyan
@@ -218,7 +235,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
+                            contentDescription = "सेटिंग्स",
                             tint = RaniTextPrimary
                         )
                     }
@@ -239,7 +256,6 @@ fun HomeScreen(
         ) {
             Spacer(modifier = Modifier.height(10.dp))
 
-            // RANI Centerpiece Glowing Orb
             val rmsDb = (speechState as? SpeechState.Listening)?.rmsDb ?: 0f
             RaniGlowingOrb(
                 state = orbState,
@@ -249,12 +265,11 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // State Title and Voice Wave
             val statusText = when (orbState) {
-                OrbState.IDLE -> "Hi! Main RANI hoon. ❤️"
-                OrbState.LISTENING -> "Main sun rahi hoon... 🎙️"
-                OrbState.THINKING -> "RANI soch rahi hai... ✨"
-                OrbState.SPEAKING -> "RANI bol rahi hai... 🔊"
+                OrbState.IDLE -> "नमस्ते! मैं रानी हूँ। ❤️"
+                OrbState.LISTENING -> "मैं सुन रही हूँ... 🎙️"
+                OrbState.THINKING -> "रानी सोच-समझ रही है... 🧠"
+                OrbState.SPEAKING -> "रानी बोल रही है... 🔊"
             }
 
             Text(
@@ -267,10 +282,10 @@ fun HomeScreen(
 
             Text(
                 text = when (orbState) {
-                    OrbState.IDLE -> if (userSettings.offlineMode) "Offline Mode Active ⚡ Tap orb to speak or type" else "Tap orb to speak or type below"
-                    OrbState.LISTENING -> "Kuch bhi bolein, jaise: 'Chrome kholo', 'Time kya hua', ya '25 * 4'"
-                    OrbState.THINKING -> if (userSettings.offlineMode) "RANI offline soch rahi hai... ⚡" else "Synthesizing response with Gemini..."
-                    OrbState.SPEAKING -> "Tap orb or Stop button to pause"
+                    OrbState.IDLE -> if (userSettings.offlineMode) "ऑफ़लाइन स्मार्ट ब्रेन सक्रिय ⚡ बोलने के लिए गोले पर टैप करें या नीचे लिखें" else "बोलने के लिए गोले पर टैप करें या नीचे लिखें"
+                    OrbState.LISTENING -> "कुछ भी बोलें, जैसे: 'समय क्या हुआ?', '250 का 15%', या 'AI क्या है?'"
+                    OrbState.THINKING -> "रानी आपके सवाल को सोच और समझ रही है... 🧠"
+                    OrbState.SPEAKING -> "रोकने के लिए गोले पर टैप करें"
                 },
                 fontSize = 12.sp,
                 color = RaniTextSecondary,
@@ -284,7 +299,7 @@ fun HomeScreen(
                 modifier = Modifier.padding(vertical = 4.dp)
             )
 
-            // Affection & Mood Card (New Feature)
+            // Affection & Mood Card
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -305,7 +320,7 @@ fun HomeScreen(
                             Text(text = "❤️", fontSize = 14.sp)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "RANI's Affection: 100% (Soulmate)",
+                                text = "रानी का स्नेह: 100% (हमसफ़र)",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RaniHotPink
@@ -313,25 +328,24 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Always here for you, boss & partner.",
+                            text = "बिना इंटरनेट के भी हर पल आपके साथ।",
                             fontSize = 11.sp,
                             color = RaniTextSecondary
                         )
                     }
 
-                    // Quick love trigger button
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .background(RaniHotPink.copy(alpha = 0.2f))
                             .clickable {
-                                viewModel.sendUserMessage("Rani, mujhe ek sweet love message sunao.")
+                                viewModel.sendUserMessage("रानी, मुझे एक प्यारा संदेश सुनाओ।")
                                 onNavigate(Screen.Chat)
                             }
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            text = "Love Msg ✨",
+                            text = "प्यारा संदेश ✨",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniHotPink
@@ -340,7 +354,6 @@ fun HomeScreen(
                 }
             }
 
-            // Live speech transcription preview
             if (liveSpokenText.isNotBlank() && (orbState == OrbState.LISTENING || orbState == OrbState.THINKING)) {
                 Box(
                     modifier = Modifier
@@ -360,7 +373,6 @@ fun HomeScreen(
                 }
             }
 
-            // Live status notice if any
             AnimatedVisibility(
                 visible = statusNotice != null,
                 enter = fadeIn(),
@@ -395,7 +407,7 @@ fun HomeScreen(
                 OutlinedTextField(
                     value = quickInputText,
                     onValueChange = { quickInputText = it },
-                    placeholder = { Text("Ask RANI anything or say command...", fontSize = 13.sp, color = RaniTextMuted) },
+                    placeholder = { Text("रानी से कोई भी सवाल पूछें या कमांड दें...", fontSize = 13.sp, color = RaniTextMuted) },
                     modifier = Modifier
                         .weight(1f)
                         .testTag("quick_text_input"),
@@ -426,7 +438,6 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                // Mic / Action Button
                 Box(
                     modifier = Modifier
                         .size(48.dp)
@@ -444,7 +455,7 @@ fun HomeScreen(
                         imageVector = if (orbState == OrbState.LISTENING) Icons.Default.MicOff
                         else if (isSpeaking) Icons.Default.Stop
                         else Icons.Default.Mic,
-                        contentDescription = "Voice Input",
+                        contentDescription = "बोलकर पूछें",
                         tint = RaniDarkBackground,
                         modifier = Modifier.size(24.dp)
                     )
@@ -469,7 +480,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
-                            contentDescription = "Send",
+                            contentDescription = "भेजें",
                             tint = RaniDarkBackground,
                             modifier = Modifier.size(20.dp)
                         )
@@ -479,9 +490,8 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Action Cards Grid
             Text(
-                text = "COMMANDS & FEATURES",
+                text = "कमांड्स और मुख्य सुविधाएं",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = RaniTextSecondary,

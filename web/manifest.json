@@ -1,7 +1,7 @@
 {
-  "name": "RANI AI — Companion & JARVIS Assistant",
-  "short_name": "RANI AI",
-  "description": "Futuristic AI Girlfriend & Smart JARVIS Assistant with glowing voice orb, speech recognition, Gemini brain, Smart Home IoT, and long-term memory.",
+  "name": "रानी AI — सोचने व समझने वाली स्मार्ट सहायक",
+  "short_name": "रानी AI",
+  "description": "आपकी पर्सनल ऑफ़लाइन हिंदी AI साथी — सोचने-समझने वाला ब्रेन, आवाज़, स्मार्ट होम IoT और ऑफ़लाइन कोडिंग।",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#080616",
@@ -9,9 +9,9 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3CradialGradient id='g' cx='40%25' cy='35%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%23FFFFFF'/%3E%3Cstop offset='35%25' stop-color='%23EC4899'/%3E%3Cstop offset='75%25' stop-color='%23A855F7'/%3E%3Cstop offset='100%25' stop-color='%23080616'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%23080616'/%3E%3Ccircle cx='256' cy='256' r='160' fill='url(%23g)'/%3E%3Ccircle cx='256' cy='256' r='195' fill='none' stroke='%2306B6D4' stroke-width='10' stroke-dasharray='40 20'/%3E%3C/svg%3E",
+      "src": "logo.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

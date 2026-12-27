@@ -98,11 +98,11 @@ fun YouTubeMusicScreen(
     var songQuery by remember { mutableStateOf("") }
 
     val popularTracks = listOf(
-        "Arijit Singh Romantic Hits",
-        "Lo-Fi Hindi Midnight Chill",
-        "Deep Focus 432Hz",
-        "Workout Gym Motivation Hindi",
-        "Cyberpunk Neon Wave"
+        "अरिजीत सिंह रोमांटिक गाने",
+        "लो-फ़ाई हिंदी सुकून धुन",
+        "डीप फ़ोकस 432Hz",
+        "वर्कआउट मोटिवेशन हिंदी",
+        "नियॉन वेव संगीत"
     )
 
     Scaffold(
@@ -110,7 +110,7 @@ fun YouTubeMusicScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = if (userSettings.offlineMode) "Offline Music & Beats 🎵" else "Music Player 🎵",
+                        text = if (userSettings.offlineMode) "ऑफ़लाइन संगीत और धुनें 🎵" else "संगीत प्लेयर 🎵",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -123,7 +123,7 @@ fun YouTubeMusicScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -140,7 +140,6 @@ fun YouTubeMusicScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // Built-in Offline Audio Synth Banner
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -171,13 +170,13 @@ fun YouTubeMusicScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isOfflinePlaying) "Playing Offline: ${currentTrackTitle ?: "Ambient"}" else "100% Offline Music Engine",
+                            text = if (isOfflinePlaying) "अभी बज रहा है: ${currentTrackTitle ?: "सुकून धुन"}" else "100% ऑफ़लाइन संगीत इंजन",
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp,
                             color = RaniTextPrimary
                         )
                         Text(
-                            text = if (userSettings.offlineMode) "Zero internet needed — play built-in soothing beats or your phone's local Music app." else "Search YouTube or play built-in offline beats.",
+                            text = if (userSettings.offlineMode) "बिना इंटरनेट के इन-बिल्ट मधुर धुनें सुनें या फ़ोन का लोकल म्यूज़िक ऐप खोलें।" else "यूट्यूब पर गाने खोजें या ऑफ़लाइन धुनें चलाएं।",
                             fontSize = 11.sp,
                             color = RaniTextSecondary
                         )
@@ -199,9 +198,9 @@ fun YouTubeMusicScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Stop, contentDescription = "Stop Offline Music", tint = RaniHotPink, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Stop, contentDescription = "संगीत रोकें", tint = RaniHotPink, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Stop Offline Beat", color = RaniHotPink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("ऑफ़लाइन संगीत बंद करें", color = RaniHotPink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     }
                 }
             }
@@ -209,7 +208,7 @@ fun YouTubeMusicScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "IN-APP OFFLINE FOCUS & LO-FI BEATS",
+                text = "इन-बिल्ट ऑफ़लाइन फ़ोकस व लो-फ़ाई धुनें",
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = RaniTextSecondary
@@ -240,7 +239,7 @@ fun YouTubeMusicScreen(
                     }
                     Icon(
                         imageVector = if (active) Icons.Default.Stop else Icons.Default.PlayArrow,
-                        contentDescription = if (active) "Stop ${track.title}" else "Play ${track.title}",
+                        contentDescription = if (active) "रोकें ${track.title}" else "चलाएं ${track.title}",
                         tint = if (active) RaniHotPink else RaniElectricCyan,
                         modifier = Modifier.size(22.dp)
                     )
@@ -249,7 +248,6 @@ fun YouTubeMusicScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Open Device Offline Music App Button
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -264,7 +262,7 @@ fun YouTubeMusicScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.LibraryMusic, contentDescription = null, tint = RaniNeonViolet, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Open Phone's Offline Music App 📱", color = RaniNeonViolet, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("फ़ोन का लोकल म्यूज़िक ऐप खोलें 📱", color = RaniNeonViolet, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
 
@@ -273,9 +271,9 @@ fun YouTubeMusicScreen(
                 OutlinedTextField(
                     value = songQuery,
                     onValueChange = { songQuery = it },
-                    placeholder = { Text("Search song, artist, playlist...", color = RaniTextMuted, fontSize = 13.sp) },
+                    placeholder = { Text("गाना या गायक का नाम लिखें...", color = RaniTextMuted, fontSize = 13.sp) },
                     leadingIcon = {
-                        Icon(imageVector = Icons.Default.Search, contentDescription = "Search", tint = RaniHotPink)
+                        Icon(imageVector = Icons.Default.Search, contentDescription = "खोजें", tint = RaniHotPink)
                     },
                     trailingIcon = {
                         if (songQuery.isNotBlank()) {
@@ -286,7 +284,7 @@ fun YouTubeMusicScreen(
                                     youTubeHelper.searchAndPlay(songQuery)
                                 }
                             ) {
-                                Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "Play", tint = RaniHotPink)
+                                Icon(imageVector = Icons.Default.PlayArrow, contentDescription = "चलाएं", tint = RaniHotPink)
                             }
                         }
                     },

@@ -94,28 +94,28 @@ fun CodeBlockView(
                 if (onSaveSnippet != null) {
                     IconButton(
                         onClick = onSaveSnippet,
-                        modifier = Modifier.size(32.dp).testTag("save_snippet_button")
+                        modifier = Modifier.size(48.dp).testTag("save_snippet_button")
                     ) {
                         Icon(
                             imageVector = Icons.Default.BookmarkAdd,
-                            contentDescription = "Save Snippet",
+                            contentDescription = "कोड सेव करें",
                             tint = RaniNeonViolet,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
                 IconButton(
                     onClick = {
                         clipboardManager.setText(AnnotatedString(code))
-                        Toast.makeText(context, "Code copied to clipboard! 📋", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "कोड क्लिपबोर्ड पर कॉपी हो गया! 📋", Toast.LENGTH_SHORT).show()
                     },
-                    modifier = Modifier.size(32.dp).testTag("copy_code_button")
+                    modifier = Modifier.size(48.dp).testTag("copy_code_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
-                        contentDescription = "Copy Code",
+                        contentDescription = "कोड कॉपी करें",
                         tint = RaniTextSecondary,
-                        modifier = Modifier.size(16.dp)
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }

@@ -4,13 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#080616" />
-  <title>RANI AI — Offline Companion &amp; JARVIS Assistant</title>
+  <title>रानी AI — सोचने व समझने वाली स्मार्ट सहायक</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
       --bg: #080616;
       --surface: #0F0B24;
       --card: #191238;
+      --card-glass: rgba(25, 18, 56, 0.85);
       --border: #3E2D74;
       --border-subtle: #2A1E52;
       --violet: #A855F7;
@@ -28,7 +31,7 @@
     html, body {
       background: var(--bg);
       color: var(--text);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
@@ -37,15 +40,52 @@
     .app-shell {
       display: flex;
       min-height: 100vh;
-      background: radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.14), transparent 40%),
-                  radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.12), transparent 42%),
+      background: radial-gradient(circle at 18% 8%, rgba(168, 85, 247, 0.16), transparent 42%),
+                  radial-gradient(circle at 84% 85%, rgba(6, 182, 212, 0.14), transparent 44%),
                   var(--bg);
+    }
+
+    /* User Photo Logo Avatar */
+    .logo-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--violet);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+      flex-shrink: 0;
+    }
+
+    .logo-avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid transparent;
+      background: linear-gradient(var(--card), var(--card)) padding-box,
+                  linear-gradient(135deg, var(--pink), var(--violet), var(--cyan)) border-box;
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5);
+      flex-shrink: 0;
+    }
+
+    .rani-avatar-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, var(--pink) 42%, var(--violet) 85%);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
     }
 
     /* Desktop Sidebar */
     .sidebar {
-      width: 250px;
-      background: rgba(15, 11, 36, 0.92);
+      width: 260px;
+      background: rgba(15, 11, 36, 0.94);
       border-right: 1px solid var(--border-subtle);
       padding: 20px 14px;
       display: flex;
@@ -54,34 +94,31 @@
       position: sticky;
       top: 0;
       height: 100vh;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 10px 18px;
+      gap: 12px;
+      padding: 6px 8px 18px;
       border-bottom: 1px solid var(--border-subtle);
       margin-bottom: 8px;
     }
 
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--success);
-      box-shadow: 0 0 10px var(--success);
-    }
-
     .brand-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: 0.06em;
-      background: linear-gradient(90deg, var(--text), var(--cyan));
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, var(--text), var(--cyan), var(--violet));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--success);
+      font-weight: 600;
     }
 
     .nav-btn {
@@ -89,9 +126,9 @@
       align-items: center;
       gap: 10px;
       width: 100%;
-      min-height: 46px;
+      min-height: 48px;
       padding: 10px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-dim);
@@ -104,8 +141,8 @@
 
     .nav-btn:hover { background: rgba(25, 18, 56, 0.8); color: var(--text); }
     .nav-btn.active {
-      background: rgba(168, 85, 247, 0.16);
-      border-color: rgba(168, 85, 247, 0.45);
+      background: linear-gradient(90deg, rgba(168, 85, 247, 0.22), rgba(6, 182, 212, 0.12));
+      border-color: rgba(168, 85, 247, 0.5);
       color: var(--text);
     }
 
@@ -116,29 +153,30 @@
       max-width: 980px;
       margin: 0 auto;
       width: 100%;
-      padding-bottom: 82px;
+      padding-bottom: 88px;
     }
 
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
+      padding: 12px 18px;
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(8, 6, 22, 0.84);
-      backdrop-filter: blur(12px);
+      background: rgba(8, 6, 22, 0.88);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .model-pill {
-      padding: 5px 10px;
+      padding: 7px 12px;
+      min-height: 36px;
       border-radius: 999px;
       background: var(--card);
       border: 1px solid var(--border);
-      color: var(--cyan);
+      color: var(--success);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -154,12 +192,12 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 12px 0 6px;
+      padding: 10px 0 6px;
     }
 
     #orbCanvas {
-      width: 220px;
-      height: 220px;
+      width: 215px;
+      height: 215px;
       cursor: pointer;
       touch-action: manipulation;
     }
@@ -174,7 +212,7 @@
       font-size: 12px;
       color: var(--text-dim);
       margin: 4px 16px 10px;
-      max-width: 460px;
+      max-width: 480px;
     }
 
     .wave-bars {
@@ -182,7 +220,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      height: 38px;
+      height: 36px;
       margin-bottom: 10px;
     }
 
@@ -208,9 +246,9 @@
     }
 
     .card {
-      background: var(--card);
+      background: var(--card-glass);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px 16px;
       margin-bottom: 14px;
     }
@@ -221,6 +259,7 @@
       justify-content: space-between;
       gap: 12px;
       border-color: rgba(244, 63, 94, 0.45);
+      background: linear-gradient(135deg, rgba(25, 18, 56, 0.92), rgba(244, 63, 94, 0.08));
     }
 
     .btn {
@@ -278,6 +317,7 @@
       font-size: 18px;
       color: var(--bg);
       background: linear-gradient(135deg, var(--pink), var(--violet));
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35);
     }
 
     .grid-cards {
@@ -289,7 +329,7 @@
     .feature-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px;
       cursor: pointer;
       text-align: left;
@@ -298,9 +338,9 @@
 
     .feature-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
     .feature-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -312,50 +352,150 @@
     .feature-title { font-size: 14px; font-weight: 700; color: var(--text); }
     .feature-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
-    /* Chat View */
+    /* Stylish Chat Screen */
+    .chat-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(6, 182, 212, 0.12), rgba(25, 18, 56, 0.92));
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      margin-bottom: 10px;
+    }
+
+    .chat-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chat-chips::-webkit-scrollbar { display: none; }
+
+    .chat-chip {
+      white-space: nowrap;
+      min-height: 38px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(25, 18, 56, 0.9);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chat-chip:hover { border-color: var(--cyan); background: rgba(6, 182, 212, 0.14); }
+
     .chat-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-height: 52vh;
-      max-height: 60vh;
+      gap: 14px;
+      min-height: 46vh;
+      max-height: 55vh;
       overflow-y: auto;
-      padding: 6px 2px 14px;
+      padding: 8px 4px 16px;
     }
 
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.rani { justify-content: flex-start; }
+
     .msg-bubble {
-      max-width: 84%;
-      padding: 12px 14px;
-      border-radius: 16px;
+      max-width: 82%;
+      padding: 13px 16px;
+      border-radius: 20px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .msg-user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(236, 72, 153, 0.28));
-      border: 1px solid rgba(168, 85, 247, 0.55);
-      border-bottom-right-radius: 4px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.42), rgba(236, 72, 153, 0.34));
+      border: 1px solid rgba(236, 72, 153, 0.55);
+      border-bottom-right-radius: 6px;
     }
 
     .msg-rani {
+      background: linear-gradient(155deg, rgba(25, 18, 56, 0.96), rgba(15, 11, 36, 0.96));
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-bottom-left-radius: 6px;
+    }
+
+    .thought-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .thought-box {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(8, 6, 22, 0.72);
+      border: 1px dashed rgba(168, 85, 247, 0.45);
+      color: #CBD5E1;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .thought-box.open { display: block; }
+
+    .thinking-card {
       align-self: flex-start;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 18px;
+      background: rgba(25, 18, 56, 0.95);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--pink);
+      animation: pulseGlow 1s infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { transform: scale(0.8); opacity: 0.5; box-shadow: 0 0 4px var(--pink); }
+      to { transform: scale(1.25); opacity: 1; box-shadow: 0 0 14px var(--cyan); }
     }
 
     .msg-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .mini-pill {
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -363,6 +503,27 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .chat-dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 28px;
+      background: rgba(15, 11, 36, 0.96);
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+    .chat-dock input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      padding: 8px 6px;
+      outline: none;
+      font-family: inherit;
     }
 
     .code-box {
@@ -386,7 +547,8 @@
     }
 
     .chip {
-      padding: 8px 12px;
+      min-height: 40px;
+      padding: 8px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -437,7 +599,7 @@
 
     .toast {
       position: fixed;
-      bottom: 86px;
+      bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--card);
@@ -501,110 +663,133 @@
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <div class="status-dot"></div>
-        <div class="brand-title">RANI AI</div>
+        <img src="logo.jpg" alt="रानी AI लोगो" class="logo-avatar" />
+        <div>
+          <div class="brand-title">रानी AI</div>
+          <div class="brand-sub">● ऑफ़लाइन ब्रेन सक्रिय</div>
+        </div>
       </div>
-      <button class="nav-btn active" data-view="home">🏠 Home &amp; Orb</button>
-      <button class="nav-btn" data-view="chat">💬 Talk with RANI</button>
-      <button class="nav-btn" data-view="smarthome">⚡ Smart Home IoT</button>
-      <button class="nav-btn" data-view="music">🎵 YouTube Music</button>
-      <button class="nav-btn" data-view="coding">💻 Coding Assistant</button>
-      <button class="nav-btn" data-view="memory">🧠 Memory &amp; History</button>
-      <button class="nav-btn" data-view="settings">⚙️ Settings &amp; Brain</button>
+      <button class="nav-btn active" data-view="home">🏠 होम व ऑर्ब</button>
+      <button class="nav-btn" data-view="chat">💬 रानी से बात करें</button>
+      <button class="nav-btn" data-view="smarthome">⚡ स्मार्ट होम IoT</button>
+      <button class="nav-btn" data-view="music">🎵 ऑफ़लाइन संगीत</button>
+      <button class="nav-btn" data-view="coding">💻 कोडिंग सहायक</button>
+      <button class="nav-btn" data-view="memory">🧠 मेमोरी व इतिहास</button>
+      <button class="nav-btn" data-view="settings">⚙️ सेटिंग्स व ब्रेन</button>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <div class="status-dot"></div>
-          <span class="brand-title" style="font-size:17px;">RANI AI WEB</span>
+          <img src="logo.jpg" alt="रानी AI लोगो" class="logo-avatar" style="width:34px;height:34px;" />
+          <div>
+            <div class="brand-title" style="font-size:16px;">रानी AI वेब</div>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <button class="model-pill" id="topModelPill" onclick="switchView('settings')">OFFLINE AI</button>
-          <button class="btn btn-ghost" style="min-height:38px;padding:6px 10px;" onclick="switchView('settings')" title="Settings">⚙️</button>
+          <button class="model-pill" id="topModelPill" onclick="switchView('settings')">ऑफ़लाइन ब्रेन</button>
+          <button class="btn btn-ghost" style="min-height:40px;padding:6px 12px;" onclick="switchView('settings')" title="सेटिंग्स">⚙️</button>
         </div>
       </header>
 
       <!-- VIEW: HOME -->
       <section id="view-home" class="view active">
         <div class="orb-stage">
-          <canvas id="orbCanvas" width="440" height="440" title="Tap orb to speak"></canvas>
-          <div class="orb-status" id="orbStatusText">Hi! Main RANI hoon. ❤️</div>
-          <div class="orb-subtitle" id="orbSubtitleText">Offline Mode Active ⚡ Tap orb to speak or type below</div>
+          <canvas id="orbCanvas" width="440" height="440" title="बोलने के लिए ऑर्ब दबाएँ"></canvas>
+          <div class="orb-status" id="orbStatusText">नमस्ते! मैं रानी हूँ। ❤️</div>
+          <div class="orb-subtitle" id="orbSubtitleText">ऑफ़लाइन मोड सक्रिय ⚡ बोलने के लिए ऑर्ब दबाएँ या नीचे लिखें</div>
           <div class="wave-bars" id="waveBars"></div>
           <div class="transcript-pill" id="transcriptPill"></div>
         </div>
 
         <div class="card affection-card">
           <div>
-            <div style="font-size:13px;font-weight:700;color:var(--hot-pink);">❤️ RANI's Affection: 100% (Soulmate)</div>
-            <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Always here for you, boss &amp; partner — offline 24/7.</div>
+            <div style="font-size:13px;font-weight:700;color:var(--hot-pink);">❤️ रानी का अपनापन: 100% (हमसफ़र)</div>
+            <div style="font-size:11px;color:var(--text-dim);margin-top:2px;">हमेशा आपके साथ, बिना इंटरनेट के भी 24/7 सोचने व समझने के लिए तैयार।</div>
           </div>
-          <button class="btn btn-pink" style="min-height:38px;padding:8px 12px;" onclick="sendQuickLove()">Love Msg ✨</button>
+          <button class="btn btn-pink" style="min-height:44px;padding:8px 14px;" onclick="sendQuickLove()">प्यारा संदेश ✨</button>
         </div>
 
         <div class="input-row">
-          <input id="homeInput" class="input-field" placeholder="Ask RANI anything or say a command..." onkeydown="if(event.key==='Enter') sendFromHome()" />
-          <button class="circle-btn" id="homeMicBtn" onclick="toggleVoice()" title="Voice Input">🎙️</button>
-          <button class="circle-btn" style="background:var(--cyan);" onclick="sendFromHome()" title="Send">➤</button>
+          <input id="homeInput" class="input-field" placeholder="रानी से कोई भी सवाल पूछें या कमांड दें..." onkeydown="if(event.key==='Enter') sendFromHome()" />
+          <button class="circle-btn" id="homeMicBtn" onclick="toggleVoice()" title="बोलकर पूछें">🎙️</button>
+          <button class="circle-btn" style="background:linear-gradient(135deg, var(--cyan), var(--violet));" onclick="sendFromHome()" title="भेजें">➤</button>
         </div>
 
-        <div style="font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:0.08em;margin-bottom:8px;">FEATURES &amp; COMMANDS</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);letter-spacing:0.06em;margin-bottom:8px;">विशेष सुविधाएँ व कमांड्स</div>
         <div class="grid-cards">
           <button class="feature-card" onclick="switchView('chat')">
             <div class="feature-icon" style="color:var(--violet);">💬</div>
-            <div class="feature-title">Talk with RANI</div>
-            <div class="feature-sub">Offline Voice &amp; Chat</div>
+            <div class="feature-title">रानी से चैट करें</div>
+            <div class="feature-sub">स्टाइलिश ऑफ़लाइन वॉयस व ब्रेन</div>
           </button>
           <button class="feature-card" onclick="switchView('smarthome')">
             <div class="feature-icon" style="color:var(--cyan);background:rgba(6,182,212,0.16);">⚡</div>
-            <div class="feature-title">Smart Home IoT</div>
-            <div class="feature-sub">Lights, AC &amp; Thermostat</div>
+            <div class="feature-title">स्मार्ट होम IoT</div>
+            <div class="feature-sub">लाइट, AC और थर्मोस्टेट</div>
           </button>
           <button class="feature-card" onclick="switchView('music')">
             <div class="feature-icon" style="color:var(--hot-pink);background:rgba(244,63,94,0.16);">🎵</div>
-            <div class="feature-title">Offline Music</div>
-            <div class="feature-sub">Built-in Synth &amp; Beats</div>
+            <div class="feature-title">ऑफ़लाइन संगीत</div>
+            <div class="feature-sub">इन-बिल्ट सिंथ व लो-फ़ाई बीट्स</div>
           </button>
           <button class="feature-card" onclick="switchView('coding')">
             <div class="feature-icon" style="color:var(--pink);background:rgba(236,72,153,0.16);">💻</div>
-            <div class="feature-title">Coding Assistant</div>
-            <div class="feature-sub">Offline Code Generator</div>
+            <div class="feature-title">कोडिंग सहायक</div>
+            <div class="feature-sub">ऑफ़लाइन कोड जेनरेटर</div>
           </button>
           <button class="feature-card" onclick="switchView('memory')">
             <div class="feature-icon" style="color:var(--blue);background:rgba(56,189,248,0.16);">🧠</div>
-            <div class="feature-title">Long-Term Memory</div>
-            <div class="feature-sub">Saved Facts &amp; History</div>
+            <div class="feature-title">लॉन्ग-टर्म मेमोरी</div>
+            <div class="feature-sub">आपकी सेव की गई यादें</div>
           </button>
           <button class="feature-card" onclick="switchView('settings')">
             <div class="feature-icon" style="color:var(--text);">⚙️</div>
-            <div class="feature-title">Settings &amp; Brain</div>
-            <div class="feature-sub">Offline Mode &amp; Voice</div>
+            <div class="feature-title">सेटिंग्स व ब्रेन</div>
+            <div class="feature-sub">ऑफ़लाइन मोड, आवाज़ व स्टाइल</div>
           </button>
         </div>
       </section>
 
-      <!-- VIEW: CHAT -->
+      <!-- VIEW: CHAT (STYLISH HINDI STUDIO) -->
       <section id="view-chat" class="view">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2 style="font-size:18px;">💬 Conversation with RANI</h2>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-ghost" style="min-height:38px;padding:6px 12px;" onclick="stopSpeaking()">🔇 Stop Voice</button>
+        <div class="chat-hero">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="logo.jpg" alt="आपका फोटो लोगो" class="logo-avatar-lg" />
+            <div>
+              <div style="font-size:16px;font-weight:800;color:var(--text);">रानी AI चैट स्टूडियो</div>
+              <div style="font-size:11px;color:var(--cyan);font-weight:600;">ऑफ़लाइन स्मार्ट ब्रेन • सोच और समझ के साथ 🧠</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost" style="min-height:40px;padding:6px 10px;" onclick="stopSpeaking()" title="आवाज़ रोकें">🔇</button>
+            <button class="btn btn-pink" style="min-height:40px;padding:6px 10px;" onclick="clearAllHistory()" title="नया चैट">🗑️</button>
           </div>
         </div>
+
+        <div class="chat-chips">
+          <button class="chat-chip" onclick="sendChip('दिमाग़ कैसे तेज़ करें और पढ़ाई में मन कैसे लगाएं?')">🧠 दिमाग़ तेज़ करें</button>
+          <button class="chat-chip" onclick="sendChip('Python और Kotlin में क्या अंतर है? तुलना करो')">⚖️ Python vs Kotlin</button>
+          <button class="chat-chip" onclick="sendChip('सफल होने के 5 आसान कदम बताओ')">🪜 सफलता के 5 कदम</button>
+          <button class="chat-chip" onclick="sendChip('500 का 20 प्रतिशत जोड़ 45 कितना होगा?')">🧮 स्मार्ट गणित</button>
+          <button class="chat-chip" onclick="sendChip('मुझे एक प्यारा मोटिवेशनल संदेश सुनाओ ❤️')">✨ मोटिवेशन</button>
+          <button class="chat-chip" onclick="sendChip('मेरा नाम याद रखो')">💾 नाम याद रखो</button>
+        </div>
+
         <div class="chat-list" id="chatList"></div>
-        <div class="input-row" style="margin-bottom:0;">
-          <input id="chatInput" class="input-field" placeholder="RANI se kuch bhi poochein..." onkeydown="if(event.key==='Enter') sendFromChat()" />
-          <button class="circle-btn" onclick="toggleVoice()" title="Speak">🎙️</button>
-          <button class="circle-btn" style="background:var(--cyan);" onclick="sendFromChat()" title="Send">➤</button>
+
+        <div class="chat-dock">
+          <button class="circle-btn" style="width:42px;height:42px;min-width:42px;font-size:16px;" onclick="toggleVoice()" title="बोलकर पूछें">🎙️</button>
+          <input id="chatInput" placeholder="रानी से कुछ भी पूछें — वो सोचकर जवाब देगी..." onkeydown="if(event.key==='Enter') sendFromChat()" />
+          <button class="circle-btn" style="width:42px;height:42px;min-width:42px;font-size:16px;background:linear-gradient(135deg, var(--cyan), var(--violet));" onclick="sendFromChat()" title="भेजें">➤</button>
         </div>
       </section>
 
       <!-- VIEW: SMART HOME -->
       <section id="view-smarthome" class="view">
         <div class="card" style="border-color:rgba(6,182,212,0.45);">
-          <div style="font-size:14px;font-weight:700;color:var(--cyan);">🎙️ Voice IoT Control</div>
-          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">Say or type: "Turn on living room light" or "Set AC to 22 degrees"</div>
+          <div style="font-size:14px;font-weight:700;color:var(--cyan);">🎙️ आवाज़ से स्मार्ट होम कंट्रोल</div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">बोलें या लिखें: "लिविंग रूम लाइट चालू करो" या "AC को 22 डिग्री पर सेट करो"</div>
         </div>
         <div id="iotContainer"></div>
       </section>
@@ -612,20 +797,20 @@
       <!-- VIEW: OFFLINE MUSIC -->
       <section id="view-music" class="view">
         <div class="card">
-          <h3 style="font-size:16px;margin-bottom:6px;">🎵 Offline Focus &amp; Lo-Fi Synth</h3>
-          <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;" id="offlineMusicStatus">100% Offline Audio Engine — Zero internet needed.</p>
+          <h3 style="font-size:16px;margin-bottom:6px;">🎵 ऑफ़लाइन फोकस व लो-फ़ाई सिंथ</h3>
+          <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;" id="offlineMusicStatus">100% ऑफ़लाइन ऑडियो इंजन — बिना इंटरनेट के शांत संगीत सुनें।</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-cyan" onclick="playOfflineBeat('lofi')">🌙 Midnight Lo-Fi</button>
-            <button class="btn btn-violet" onclick="playOfflineBeat('focus')">🧠 Deep Focus 432Hz</button>
-            <button class="btn btn-ghost" onclick="playOfflineBeat('cyber')">⚡ Cyber Synth</button>
-            <button class="btn btn-pink" onclick="stopOfflineBeat()">⏹️ Stop</button>
+            <button class="btn btn-cyan" onclick="playOfflineBeat('lofi')">🌙 मिडनाइट लो-फ़ाई</button>
+            <button class="btn btn-violet" onclick="playOfflineBeat('focus')">🧠 डीप फोकस 432Hz</button>
+            <button class="btn btn-ghost" onclick="playOfflineBeat('cyber')">⚡ साइबर सिंथ</button>
+            <button class="btn btn-pink" onclick="stopOfflineBeat()">⏹️ रोकें</button>
           </div>
         </div>
         <div class="card" id="onlineMusicBox" style="display:none;">
-          <h3 style="font-size:15px;margin-bottom:8px;">🌐 YouTube Music Search (Cloud Mode)</h3>
+          <h3 style="font-size:15px;margin-bottom:8px;">🌐 YouTube म्यूज़िक खोजें (ऑनलाइन मोड)</h3>
           <div class="input-row" style="margin:6px 0 0;">
-            <input id="musicQuery" class="input-field" placeholder="Enter song, artist, or mood..." onkeydown="if(event.key==='Enter') playYouTubeSearch()" />
-            <button class="btn btn-cyan" onclick="playYouTubeSearch()">Play ▶️</button>
+            <input id="musicQuery" class="input-field" placeholder="गाना, गायक या मूड लिखें..." onkeydown="if(event.key==='Enter') playYouTubeSearch()" />
+            <button class="btn btn-cyan" onclick="playYouTubeSearch()">चलाएं ▶️</button>
           </div>
         </div>
       </section>
@@ -633,17 +818,17 @@
       <!-- VIEW: CODING ASSISTANT -->
       <section id="view-coding" class="view">
         <div class="card">
-          <div style="font-size:11px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">SELECT LANGUAGE</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-dim);margin-bottom:6px;">प्रोग्रामिंग भाषा चुनें</div>
           <div class="chip-row" id="codeLangChips"></div>
-          <textarea id="codePrompt" rows="3" placeholder="Describe the code you want RANI to write..."></textarea>
+          <textarea id="codePrompt" rows="3" placeholder="लिखें कि आप किस तरह का कोड बनाना चाहते हैं..."></textarea>
           <div style="display:flex;justify-content:flex-end;margin-top:10px;">
-            <button class="btn btn-violet" id="genCodeBtn" onclick="generateCodeSnippet()">⚡ Generate Offline</button>
+            <button class="btn btn-violet" id="genCodeBtn" onclick="generateCodeSnippet()">⚡ ऑफ़लाइन कोड बनाएं</button>
           </div>
         </div>
         <div id="codeOutputCard" class="card" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:12px;font-weight:700;color:var(--cyan);" id="codeOutputLang">GENERATED CODE</span>
-            <button class="mini-pill" onclick="copyGeneratedCode()">📋 Copy</button>
+            <span style="font-size:12px;font-weight:700;color:var(--cyan);" id="codeOutputLang">तैयार कोड</span>
+            <button class="mini-pill" onclick="copyGeneratedCode()">📋 कॉपी करें</button>
           </div>
           <div class="code-box" id="codeOutputBox"></div>
         </div>
@@ -652,23 +837,23 @@
       <!-- VIEW: MEMORY -->
       <section id="view-memory" class="view">
         <div class="card">
-          <h3 style="font-size:15px;margin-bottom:8px;">🧠 Teach RANI Something About You</h3>
+          <h3 style="font-size:15px;margin-bottom:8px;">🧠 रानी को अपने बारे में कुछ सिखाएं</h3>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <input id="memKey" class="input-field" placeholder="Topic (e.g. Name, Fav Song)" />
+            <input id="memKey" class="input-field" placeholder="विषय (जैसे: नाम, पसंदीदा गाना)" />
             <select id="memCategory">
-              <option value="PERSONAL">PERSONAL</option>
-              <option value="PREFERENCE">PREFERENCE</option>
-              <option value="HABIT">HABIT</option>
-              <option value="NOTE">NOTE</option>
+              <option value="PERSONAL">व्यक्तिगत</option>
+              <option value="PREFERENCE">पसंद</option>
+              <option value="HABIT">आदत</option>
+              <option value="NOTE">नोट</option>
             </select>
           </div>
-          <input id="memVal" class="input-field" placeholder="Detail (e.g. Mera naam Rahul hai)" />
+          <input id="memVal" class="input-field" placeholder="विवरण (जैसे: मेरा नाम मोनू है)" />
           <div style="display:flex;justify-content:space-between;margin-top:10px;">
-            <button class="btn btn-pink" onclick="clearAllHistory()">🗑️ Wipe Chat</button>
-            <button class="btn btn-cyan" onclick="addMemory()">💾 Save Memory</button>
+            <button class="btn btn-pink" onclick="clearAllHistory()">🗑️ चैट साफ़ करें</button>
+            <button class="btn btn-cyan" onclick="addMemory()">💾 मेमोरी सेव करें</button>
           </div>
         </div>
-        <div style="font-size:11px;font-weight:700;color:var(--text-dim);margin:10px 0 6px;">SAVED MEMORIES</div>
+        <div style="font-size:11px;font-weight:700;color:var(--text-dim);margin:10px 0 6px;">सेव की गई यादें</div>
         <div id="memoryList"></div>
       </section>
 
@@ -677,8 +862,8 @@
         <div class="card" style="border-color:rgba(16,185,129,0.5);">
           <div class="iot-row">
             <div>
-              <h3 style="font-size:15px;color:var(--success);margin-bottom:4px;">⚡ 100% Offline Mode (No Internet)</h3>
-              <p style="font-size:12px;color:var(--text-dim);" id="offlineModeDesc">Active: Chat, Math, Memory, IoT, Beats &amp; Coding run locally with zero internet.</p>
+              <h3 style="font-size:15px;color:var(--success);margin-bottom:4px;">⚡ 100% ऑफ़लाइन मोड (बिना इंटरनेट)</h3>
+              <p style="font-size:12px;color:var(--text-dim);" id="offlineModeDesc">सक्रिय: चैट, सोच-समझ, गणित, मेमोरी, स्मार्ट होम, संगीत और कोडिंग बिना इंटरनेट के चलते हैं।</p>
             </div>
             <label class="switch">
               <input type="checkbox" id="offlineModeToggle" onchange="saveSetting('offlineMode', this.checked)" />
@@ -688,63 +873,51 @@
         </div>
 
         <div class="card" id="cloudGeminiCard" style="display:none;">
-          <h3 style="font-size:15px;color:var(--cyan);margin-bottom:6px;">🔑 Gemini AI Brain (Optional Cloud Mode)</h3>
-          <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">Enter your free Google AI Studio API Key (stored locally in your browser).</p>
+          <h3 style="font-size:15px;color:var(--cyan);margin-bottom:6px;">🔑 जेमिनी क्लाउड ब्रेन (वैकल्पिक ऑनलाइन मोड)</h3>
+          <p style="font-size:12px;color:var(--text-dim);margin-bottom:10px;">अपनी Google AI Studio API कुंजी दर्ज करें (यह केवल आपके ब्राउज़र में सुरक्षित रहती है)।</p>
           <input id="apiKeyInput" type="password" class="input-field" placeholder="AIzaSy..." oninput="saveSetting('apiKey', this.value)" />
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center;">
-            <button class="btn btn-cyan" onclick="testGeminiConnection()">Test Connection ⚡</button>
-            <button class="btn btn-violet" id="fetchModelsBtn" onclick="fetchLiveGeminiModels()">Fetch Live Models 🔄</button>
+            <button class="btn btn-cyan" onclick="testGeminiConnection()">कनेक्शन जांचें ⚡</button>
+            <button class="btn btn-violet" id="fetchModelsBtn" onclick="fetchLiveGeminiModels()">लाइव मॉडल लाएं 🔄</button>
           </div>
           <div style="margin-top:10px;">
-            <label for="modelSelect" style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:6px;">Active Gemini Model (Gemini 4 / Helium / 3.x / 2.5)</label>
-            <select id="modelSelect" onchange="saveSetting('model', this.value)">
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
-              <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
-              <option value="gemini-helium">gemini-helium</option>
-              <option value="gemini-4-neon">gemini-4-neon</option>
-              <option value="gemini-4-carbon">gemini-4-carbon</option>
-              <option value="gemini-3.7-flash">gemini-3.7-flash</option>
-              <option value="gemini-3.6-flash">gemini-3.6-flash</option>
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
-              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
-              <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            </select>
+            <label for="modelSelect" style="font-size:12px;color:var(--text-dim);display:block;margin-bottom:6px;">सक्रिय जेमिनी मॉडल</label>
+            <select id="modelSelect" onchange="saveSetting('model', this.value)"></select>
           </div>
           <div id="testResultBox" style="margin-top:10px;font-size:12px;display:none;"></div>
         </div>
 
         <div class="card">
-          <h3 style="font-size:15px;color:var(--violet);margin-bottom:8px;">💖 RANI Personality &amp; Language</h3>
+          <h3 style="font-size:15px;color:var(--violet);margin-bottom:8px;">💖 रानी का व्यक्तित्व व भाषा</h3>
           <div class="chip-row" id="personaChips"></div>
           <div class="chip-row" id="langChips"></div>
         </div>
 
         <div class="card">
-          <h3 style="font-size:15px;color:var(--cyan);margin-bottom:10px;">🔊 Voice Settings (TTS)</h3>
+          <h3 style="font-size:15px;color:var(--cyan);margin-bottom:10px;">🔊 आवाज़ की सेटिंग्स (TTS)</h3>
           <div class="iot-row" style="margin-bottom:10px;">
-            <span style="font-size:13px;font-weight:600;">Auto-Speak Replies</span>
+            <span style="font-size:13px;font-weight:600;">जवाब अपने आप बोलकर सुनाएं</span>
             <label class="switch">
               <input type="checkbox" id="autoSpeakToggle" onchange="saveSetting('autoSpeak', this.checked)" />
               <span class="slider-track"></span>
             </label>
           </div>
-          <label style="font-size:12px;color:var(--text-dim);">Voice Pitch: <span id="pitchLabel">1.15</span>x</label>
+          <label style="font-size:12px;color:var(--text-dim);">आवाज़ की पिच (Pitch): <span id="pitchLabel">1.15</span>x</label>
           <input type="range" min="0.8" max="1.5" step="0.05" id="pitchRange" style="width:100%;margin:6px 0 12px;" oninput="saveSetting('pitch', parseFloat(this.value))" />
-          <label style="font-size:12px;color:var(--text-dim);">Speech Rate: <span id="rateLabel">1.0</span>x</label>
+          <label style="font-size:12px;color:var(--text-dim);">बोलने की गति (Speed): <span id="rateLabel">1.0</span>x</label>
           <input type="range" min="0.7" max="1.4" step="0.05" id="rateRange" style="width:100%;margin:6px 0 12px;" oninput="saveSetting('rate', parseFloat(this.value))" />
-          <button class="btn btn-ghost" style="width:100%;" onclick="speakText('Main yahin hoon! Aapki voice settings bilkul perfect hain.')">Test RANI Voice 🔊</button>
+          <button class="btn btn-ghost" style="width:100%;" onclick="speakText('नमस्ते! मैं रानी हूँ। आपकी आवाज़ की सेटिंग बिल्कुल परफेक्ट है।')">रानी की आवाज़ जांचें 🔊</button>
         </div>
       </section>
     </main>
 
     <!-- Mobile Bottom Navigation -->
     <nav class="bottom-nav">
-      <button class="bnav-item active" data-view="home">🏠<span>Home</span></button>
-      <button class="bnav-item" data-view="chat">💬<span>Chat</span></button>
-      <button class="bnav-item" data-view="smarthome">⚡<span>IoT</span></button>
-      <button class="bnav-item" data-view="coding">💻<span>Code</span></button>
-      <button class="bnav-item" data-view="settings">⚙️<span>Brain</span></button>
+      <button class="bnav-item active" data-view="home">🏠<span>होम</span></button>
+      <button class="bnav-item" data-view="chat">💬<span>चैट</span></button>
+      <button class="bnav-item" data-view="smarthome">⚡<span>होम IoT</span></button>
+      <button class="bnav-item" data-view="coding">💻<span>कोड</span></button>
+      <button class="bnav-item" data-view="settings">⚙️<span>ब्रेन</span></button>
     </nav>
   </div>
 
@@ -780,32 +953,37 @@
       return cleaned;
     }
 
-    const STORAGE_KEY = 'rani_ai_web_state_v2';
+    const STORAGE_KEY = 'rani_ai_web_state_v3';
     const defaultState = {
       settings: {
         offlineMode: true,
         apiKey: '',
         model: 'gemini-3.8-flash',
         persona: 'sweet_girlfriend',
-        language: 'hinglish',
+        language: 'hindi',
         autoSpeak: true,
         pitch: 1.15,
         rate: 1.0
       },
       availableModels: [...DEFAULT_GEMINI_MODELS],
       messages: [
-        { sender: 'RANI', text: 'Hi jaan! Main RANI hoon ❤️ Ab main 100% Offline Mode mein chal rahi hoon — bina internet ke baat karo, math solve karo, smart home chalao ya code banao!', ts: Date.now() }
+        {
+          sender: 'RANI',
+          text: 'नमस्ते! मैं रानी AI हूँ ❤️ अब मैं पूरी तरह हिंदी और 100% ऑफ़लाइन सोचने-समझने वाले ब्रेन के साथ तैयार हूँ। मुझसे कोई भी सवाल पूछें — मैं सोचकर और समझकर सटीक जवाब दूँगी!',
+          thoughtSummary: '1. सिस्टम भाषा हिंदी सक्रिय की गई।\n2. ऑफ़लाइन NLU व तर्क इंजन (ब्रेन) लोड किया गया।\n3. उपयोगकर्ता के पहले सवाल की प्रतीक्षा।',
+          ts: Date.now()
+        }
       ],
       memories: [
-        { id: 1, key: 'Assistant Name', value: 'RANI AI', category: 'PERSONAL' }
+        { id: 1, key: 'सहायक का नाम', value: 'रानी AI', category: 'व्यक्तिगत' }
       ],
       devices: [
-        { id: 'light_living', name: 'Living Room Light', type: 'LIGHT', isOn: true, level: 80 },
-        { id: 'light_bed', name: 'Bedroom Light', type: 'LIGHT', isOn: false, level: 50 },
-        { id: 'ac_thermostat', name: 'AC Thermostat', type: 'THERMOSTAT', isOn: true, level: 23 },
-        { id: 'fan_living', name: 'Smart Ceiling Fan', type: 'FAN', isOn: true, level: 3 },
-        { id: 'lock_front', name: 'Front Door Lock', type: 'LOCK', isOn: true, level: 1 },
-        { id: 'plug_kitchen', name: 'Kitchen Smart Plug', type: 'PLUG', isOn: false, level: 0 }
+        { id: 'light_living', name: 'लिविंग रूम लाइट', type: 'LIGHT', isOn: true, level: 80 },
+        { id: 'light_bed', name: 'बेडरूम लाइट', type: 'LIGHT', isOn: false, level: 50 },
+        { id: 'ac_thermostat', name: 'AC थर्मोस्टेट', type: 'THERMOSTAT', isOn: true, level: 23 },
+        { id: 'fan_living', name: 'स्मार्ट सीलिंग फैन', type: 'FAN', isOn: true, level: 3 },
+        { id: 'lock_front', name: 'मुख्य दरवाज़ा लॉक', type: 'LOCK', isOn: true, level: 1 },
+        { id: 'plug_kitchen', name: 'किचन स्मार्ट प्लग', type: 'PLUG', isOn: false, level: 0 }
       ]
     };
 
@@ -821,6 +999,8 @@
     } catch {
       appState = structuredClone(defaultState);
     }
+
+    let isThinking = false;
 
     function persist() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
@@ -851,7 +1031,7 @@
 
     // ====== ANIMATED ORB & WAVEFORM ======
     let orbState = 'IDLE'; // IDLE | LISTENING | THINKING | SPEAKING
-    let audioLevel = 0; // 0..12
+    let audioLevel = 0;
     const canvas = document.getElementById('orbCanvas');
     const ctx = canvas.getContext('2d');
     const waveBarsEl = document.getElementById('waveBars');
@@ -867,17 +1047,19 @@
       const titleEl = document.getElementById('orbStatusText');
       const subEl = document.getElementById('orbSubtitleText');
       if (state === 'IDLE') {
-        titleEl.textContent = 'Hi! Main RANI hoon. ❤️';
-        subEl.textContent = 'Tap orb to speak or type your command below';
+        titleEl.textContent = 'नमस्ते! मैं रानी हूँ। ❤️';
+        subEl.textContent = appState.settings.offlineMode !== false
+          ? 'ऑफ़लाइन मोड सक्रिय ⚡ बोलने के लिए ऑर्ब दबाएँ या नीचे लिखें'
+          : 'बोलने के लिए ऑर्ब दबाएँ या नीचे अपना कमांड लिखें';
       } else if (state === 'LISTENING') {
-        titleEl.textContent = 'Main sun rahi hoon... 🎙️';
-        subEl.textContent = "Say: 'Arijit Singh ka gana chalao' or 'Turn on living room light'";
+        titleEl.textContent = 'मैं सुन रही हूँ... 🎙️';
+        subEl.textContent = 'बोलें: "दिमाग़ तेज़ कैसे करें?" या "लिविंग रूम लाइट चालू करो"';
       } else if (state === 'THINKING') {
-        titleEl.textContent = 'RANI soch rahi hai... ✨';
-        subEl.textContent = 'Synthesizing response with Gemini...';
+        titleEl.textContent = 'रानी गहराई से सोच रही है... 🧠✨';
+        subEl.textContent = 'आपके सवाल का विश्लेषण करके जवाब तैयार किया जा रहा है...';
       } else if (state === 'SPEAKING') {
-        titleEl.textContent = 'RANI bol rahi hai... 🔊';
-        subEl.textContent = 'Tap orb anytime to pause speech';
+        titleEl.textContent = 'रानी बोल रही है... 🔊';
+        subEl.textContent = 'आवाज़ रोकने के लिए ऑर्ब को फिर से दबाएँ';
       }
     }
 
@@ -899,7 +1081,6 @@
         SPEAKING: ['#FF2A85', '#8B5CF6']
       }[orbState];
 
-      // Ambient outer glow
       const glow = ctx.createRadialGradient(cx, cy, baseR * 0.3, cx, cy, baseR * 1.65);
       glow.addColorStop(0, palette[1] + '88');
       glow.addColorStop(0.6, palette[1] + '22');
@@ -909,7 +1090,6 @@
       ctx.arc(cx, cy, baseR * 1.65, 0, Math.PI * 2);
       ctx.fill();
 
-      // Acoustic wave ripple
       const waveProg = (animTime * (orbState === 'LISTENING' ? 0.9 : 0.45)) % 1;
       ctx.strokeStyle = palette[0] + Math.round((1 - waveProg) * 180).toString(16).padStart(2, '0');
       ctx.lineWidth = 3;
@@ -917,7 +1097,6 @@
       ctx.arc(cx, cy, baseR * (1 + waveProg * 0.45), 0, Math.PI * 2);
       ctx.stroke();
 
-      // Orbital ring + rotating nodes
       const orbitR = baseR * 1.18;
       ctx.strokeStyle = 'rgba(168, 85, 247, 0.75)';
       ctx.lineWidth = 2.5;
@@ -935,7 +1114,6 @@
         ctx.fill();
       }
 
-      // Main sphere
       const sphere = ctx.createRadialGradient(cx - baseR * 0.25, cy - baseR * 0.25, baseR * 0.1, cx, cy, baseR);
       sphere.addColorStop(0, '#FFFFFF');
       sphere.addColorStop(0.35, palette[0]);
@@ -946,7 +1124,6 @@
       ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Update wave bars
       const bars = waveBarsEl.children;
       const isWaveActive = orbState === 'LISTENING' || orbState === 'SPEAKING';
       for (let i = 0; i < bars.length; i++) {
@@ -1017,7 +1194,7 @@
       }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        showToast('Speech recognition is not supported in this browser. Type below!');
+        showToast('इस ब्राउज़र में वॉयस टाइपिंग उपलब्ध नहीं है — नीचे टाइप करें!');
         return;
       }
       stopSpeaking();
@@ -1055,7 +1232,7 @@
       };
       recognition.onerror = (e) => {
         stopListening();
-        showToast('Mic error: ' + e.error);
+        showToast('माइक त्रुटि: ' + e.error);
       };
       recognition.onend = () => {
         stopListening();
@@ -1064,7 +1241,7 @@
         recognition.start();
       } catch (err) {
         stopListening();
-        showToast('Unable to start mic: ' + err.message);
+        showToast('माइक शुरू नहीं हो सका: ' + err.message);
       }
     }
 
@@ -1084,9 +1261,9 @@
       window.speechSynthesis.cancel();
       const cleaned = text
         .replace(/\[ACTION:[^\]]+\]/g, '')
-        .replace(/```[\s\S]*?```/g, 'Maine code snippet generate kar diya hai.')
+        .replace(/```[\s\S]*?```/g, 'मैंने आपके लिए कोड तैयार कर दिया है।')
         .replace(/https?:\/\/\S+/g, '')
-        .replace(/[`*#_~]/g, '')
+        .replace(/[`*#_~•🧮⚖️🧠🪜✨❤️⚡]/g, '')
         .trim();
       if (!cleaned) return;
       const utt = new SpeechSynthesisUtterance(cleaned);
@@ -1107,25 +1284,25 @@
       if (orbState === 'SPEAKING') setOrbState('IDLE');
     }
 
-    // ====== GEMINI API & CHAT ======
+    // ====== GEMINI API (OPTIONAL CLOUD MODE) ======
     function buildSystemPrompt() {
       const personaDesc = {
-        sweet_girlfriend: 'You are RANI, an affectionate, caring, witty female AI girlfriend and smart companion. Use warm emojis like ❤️ ✨.',
-        jarvis_tactical: 'You are RANI, a sleek, futuristic, ultra-intelligent JARVIS-style tactical assistant. Address the user respectfully as Boss.',
-        tech_buddy: 'You are RANI, a geeky software developer and Termux Linux companion who loves clean code and automation.'
+        sweet_girlfriend: 'तुम रानी हो — एक प्यारी, समझदार और मददगार AI साथी। जवाब में अपनापन व हल्के इमोजी ❤️ ✨ इस्तेमाल करो।',
+        jarvis_tactical: 'तुम रानी हो — एक तेज़, बुद्धिमान और रणनीतिक जार्विस सहायक। उपयोगकर्ता से सम्मानपूर्वक बात करो।',
+        tech_buddy: 'तुम रानी हो — एक स्मार्ट सॉफ्टवेयर डेवलपर और Linux साथी जो सटीक कोड व तकनीक समझाती है।'
       }[appState.settings.persona];
 
       const langRule = {
-        hinglish: 'Respond naturally in conversational Hinglish (Hindi written in English script mixed with English).',
-        hindi: 'Respond clearly in polite Hindi (Devanagari script).',
+        hindi: 'साफ़, सहज और समझने योग्य हिंदी (देवनागरी) में सोचकर और तर्क के साथ जवाब दो।',
+        hinglish: 'प्राकृतिक हिंग्लिश (हिंदी + अंग्रेज़ी) में जवाब दो।',
         english: 'Respond in clear, natural English.'
       }[appState.settings.language];
 
       const memText = appState.memories.length
-        ? '\nKnown user memories:\n' + appState.memories.map(m => `- [${m.category}] ${m.key}: ${m.value}`).join('\n')
+        ? '\nउपयोगकर्ता की यादें:\n' + appState.memories.map(m => `- [${m.category}] ${m.key}: ${m.value}`).join('\n')
         : '';
 
-      return `${personaDesc}\n${langRule}\nIf the user wants to play music on YouTube, append [ACTION:YOUTUBE|<song query>].\nIf the user shares a new personal fact/preference to remember, append [ACTION:REMEMBER|<key>|<value>].${memText}`;
+      return `${personaDesc}\n${langRule}\nअगर उपयोगकर्ता संगीत चलाना चाहे तो [ACTION:YOUTUBE|<गाना>] जोड़ें।\nअगर उपयोगकर्ता कोई नई जानकारी याद रखने को कहे तो [ACTION:REMEMBER|<विषय>|<विवरण>] जोड़ें।${memText}`;
     }
 
     async function fetchLiveGeminiModels(silent = false) {
@@ -1133,18 +1310,18 @@
       const btn = document.getElementById('fetchModelsBtn');
       const box = document.getElementById('testResultBox');
       if (!key) {
-        if (!silent) showToast('Pehle Settings mein apni Gemini API Key save karein.');
+        if (!silent) showToast('पहले सेटिंग्स में अपनी जेमिनी API कुंजी सेव करें।');
         return null;
       }
       if (btn && !silent) {
         btn.disabled = true;
-        btn.textContent = 'Fetching...';
+        btn.textContent = 'ला रहे हैं...';
       }
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
         const json = await res.json();
         if (!res.ok) {
-          throw new Error(json?.error?.message || `Models fetch failed (${res.status})`);
+          throw new Error(json?.error?.message || `मॉडल लोड विफल (${res.status})`);
         }
         const rawModels = (json?.models || [])
           .filter(m =>
@@ -1173,20 +1350,20 @@
         if (!silent && box) {
           box.style.display = 'block';
           box.style.color = 'var(--success)';
-          box.textContent = `Loaded ${finalModels.length} active Gemini models from Google API!`;
+          box.textContent = `Google API से ${finalModels.length} जेमिनी मॉडल लोड हो गए!`;
         }
         return finalModels;
       } catch (err) {
         if (!silent && box) {
           box.style.display = 'block';
           box.style.color = 'var(--hot-pink)';
-          box.textContent = 'Error fetching models: ' + err.message;
+          box.textContent = 'मॉडल लोड त्रुटि: ' + err.message;
         }
         return null;
       } finally {
         if (btn && !silent) {
           btn.disabled = false;
-          btn.textContent = 'Fetch Live Models 🔄';
+          btn.textContent = 'लाइव मॉडल लाएं 🔄';
         }
       }
     }
@@ -1204,7 +1381,7 @@
 
     async function callGemini(prompt, customSysPrompt = null) {
       const key = appState.settings.apiKey.trim();
-      if (!key) throw new Error('Gemini API Key set nahi hai. Settings mein jakar apni free API key save karein.');
+      if (!key) throw new Error('जेमिनी API कुंजी सेट नहीं है। सेटिंग्स में जाकर अपनी कुंजी सेव करें।');
       const historyContents = appState.messages.slice(-8).map(m => ({
         role: m.sender === 'USER' ? 'user' : 'model',
         parts: [{ text: m.text }]
@@ -1246,19 +1423,17 @@
       }
 
       if (!res.ok) {
-        if (res.status === 404) {
-          throw new Error('Selected Gemini model ab available nahi hai (404). Settings mein "Fetch Live Models" click karke naya model chunein.');
-        }
-        throw new Error(json?.error?.message || `API Error (${res.status})`);
+        throw new Error(json?.error?.message || `API त्रुटि (${res.status})`);
       }
       const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!reply) throw new Error('Gemini returned an empty response.');
+      if (!reply) throw new Error('जेमिनी से खाली उत्तर प्राप्त हुआ।');
       return reply;
     }
 
+    // ====== SMART HOME COMMANDS (HINDI + ENGLISH) ======
     function handleSmartHomeCommand(command) {
       const lower = command.toLowerCase();
-      if (/(temp|thermostat|ac|degrees|degree)/.test(lower)) {
+      if (/(temp|thermostat|ac|degrees|degree|एसी|तापमान)/.test(lower)) {
         const match = lower.match(/\d+/);
         if (match) {
           const temp = Math.max(16, Math.min(30, parseInt(match[0], 10)));
@@ -1268,54 +1443,381 @@
             ac.isOn = true;
             persist();
             renderIoT();
-            return `AC Thermostat set to ${temp}°C! ❄️`;
+            return `AC थर्मोस्टेट को ${temp}°C पर सेट कर दिया गया है! ❄️`;
           }
         }
       }
-      const turnOn = /(on|chalao|jlao|open)/.test(lower);
-      const turnOff = /(off|band|close)/.test(lower);
-      if (/(light|batti|bulb)/.test(lower)) {
-        const targetId = lower.includes('bed') ? 'light_bed' : 'light_living';
+      const turnOn = /(on|chalao|jlao|open|चालू|जलाओ|खोलो)/.test(lower);
+      const turnOff = /(off|band|close|बंद|बुझा)/.test(lower);
+      if (/(light|batti|bulb|लाइट|बत्ती|बल्ब)/.test(lower)) {
+        const targetId = /(bed|बेड)/.test(lower) ? 'light_bed' : 'light_living';
         const dev = appState.devices.find(d => d.id === targetId);
         if (dev) {
           dev.isOn = turnOn && !turnOff;
           persist();
           renderIoT();
-          return `${dev.name} is now ${dev.isOn ? 'ON' : 'OFF'}! 💡`;
+          return `${dev.name} अब ${dev.isOn ? 'चालू (ON)' : 'बंद (OFF)'} है! 💡`;
+        }
+      }
+      if (/(fan|पंखा|पंख)/.test(lower)) {
+        const fan = appState.devices.find(d => d.type === 'FAN');
+        if (fan && (turnOn || turnOff)) {
+          fan.isOn = turnOn && !turnOff;
+          persist();
+          renderIoT();
+          return `${fan.name} अब ${fan.isOn ? 'चालू (ON)' : 'बंद (OFF)'} है! 🌀`;
         }
       }
       return null;
     }
 
+    // ====== OFFLINE THINKING & REASONING BRAIN (रानी का ब्रेन) ======
+    const HINDI_KNOWLEDGE = [
+      {
+        keys: ['दिमाग', 'तेज', 'पढ़ाई', 'याददाश्त', 'मेमोरी', 'brain', 'study', 'focus', 'concentrate'],
+        title: 'दिमाग़ तेज़ करने व पढ़ाई में फोकस',
+        core: 'दिमाग़ की क्षमता बढ़ाने के लिए सबसे ज़रूरी है: 7–8 घंटे की गहरी नींद, पोमोडोरो तकनीक (25 मिनट पढ़ाई + 5 मिनट ब्रेक), रोज़ थोड़ा व्यायाम, और मोबाइल नोटिफिकेशन से दूरी।',
+        steps: [
+          'सुबह के 20 मिनट बिना फ़ोन के ध्यान (Meditation) या गहरी साँस लें।',
+          'जो भी पढ़ें, उसे अपने शब्दों में लिखकर या बोलकर दोहराएँ (Active Recall)।',
+          'पानी पर्याप्त पिएँ और ओमेगा-3 व बादाम/अखरोट जैसे पौष्टिक आहार लें।'
+        ],
+        tip: 'एक साथ कई काम करने (Multitasking) से बचें — एक समय में एक ही लक्ष्य चुनें!'
+      },
+      {
+        keys: ['सफल', 'सफलता', 'कामयाब', 'लक्ष्य', 'success', 'goal', 'career', 'करियर'],
+        title: 'सफलता व लक्ष्य प्राप्ति',
+        core: 'सफलता किसी एक दिन के चमत्कार से नहीं, बल्कि रोज़ की छोटी लेकिन लगातार की गई मेहनत (Consistency) से मिलती है।',
+        steps: [
+          'स्पष्ट और छोटे लक्ष्य तय करें — बड़े सपने को रोज़ के छोटे कामों में बाँटें।',
+          'हर दिन कम से कम 1% नया कौशल (Skill) सीखें और उसका अभ्यास करें।',
+          'गलतियों से डरने के बजाय उनसे सीखें और तुरंत सुधार करें।',
+          'सकारात्मक लोगों के साथ रहें और अपनी प्रगति की डायरी लिखें।'
+        ],
+        tip: 'टालमटोल (Procrastination) को हराने के लिए "2-मिनट नियम" अपनाएँ — किसी काम की शुरुआत तुरंत करें।'
+      },
+      {
+        keys: ['ai', 'एआई', 'आर्टिफिशियल', 'artificial intelligence', 'मशीन लर्निंग', 'रानी'],
+        title: 'आर्टिफिशियल इंटेलिजेंस (AI)',
+        core: 'AI का अर्थ है ऐसी स्मार्ट तकनीक जो डेटा, पैटर्न और तार्किक नियमों को समझकर इंसानों की तरह निर्णय लेने, भाषा समझने और समस्याओं को हल करने में मदद करती है।',
+        steps: [
+          'पहला चरण (समझना): इनपुट वाक्य से मुख्य विषय और इरादा पहचानना।',
+          'दूसरा चरण (विश्लेषण): पुरानी यादों, संदर्भ और ज्ञान से जोड़कर सोचना।',
+          'तीसरा चरण (निष्कर्ष): सबसे सटीक और उपयोगी उत्तर तैयार करना।'
+        ],
+        tip: 'मैं रानी AI खुद आपके डिवाइस पर ऑफ़लाइन रहकर इसी तरह आपके सवालों का विश्लेषण करती हूँ।'
+      },
+      {
+        keys: ['सेहत', 'स्वास्थ्य', 'बीमार', 'नींद', 'तनाव', 'health', 'sleep', 'stress', 'fitness'],
+        title: 'सेहत और मानसिक शांति',
+        core: 'शारीरिक और मानसिक सेहत एक ही सिक्के के दो पहलू हैं। अच्छी नींद, संतुलित भोजन और नियमित पैदल चलना शरीर की रोग-प्रतिरोधक क्षमता को मज़बूत रखते हैं।',
+        steps: [
+          'सोने से 45 मिनट पहले मोबाइल स्क्रीन बंद कर दें।',
+          'दिन में कम से कम 30 मिनट तेज़ चलें या स्ट्रेचिंग करें।',
+          'तनाव महसूस होने पर 4-7-8 ब्रीदिंग (4 सेकंड साँस लें, 7 रोकें, 8 छोड़ें) आज़माएँ।'
+        ],
+        tip: 'किसी गंभीर लक्षण में हमेशा योग्य डॉक्टर की सलाह अवश्य लें।'
+      },
+      {
+        keys: ['पैसे', 'कमाई', 'बिजनेस', 'बचत', 'निवेश', 'money', 'saving', 'business', 'earn'],
+        title: 'स्मार्ट बचत और कमाई',
+        core: 'आर्थिक मज़बूती का सुनहरा नियम है: 50% ज़रूरतें, 30% इच्छाएँ और कम से कम 20% नियमित बचत व निवेश।',
+        steps: [
+          'हर महीने की आय का एक हिस्सा पहले ही अलग (Save) कर लें।',
+          'हाई-डिमांड स्किल (कोडिंग, डिज़ाइन, वीडियो एडिटिंग, डिजिटल मार्केटिंग) सीखें।',
+          'अनावश्यक कर्ज़ से बचें और 3–6 महीने का इमरजेंसी फंड तैयार रखें।'
+        ],
+        tip: 'खुद के कौशल (Skills) में किया गया निवेश हमेशा सबसे ज़्यादा रिटर्न देता है।'
+      },
+      {
+        keys: ['कोडिंग', 'प्रोग्रामिंग', 'python', 'kotlin', 'java', 'javascript', 'html', 'coding', 'app'],
+        title: 'कोडिंग और ऐप डेवलपमेंट',
+        core: 'प्रोग्रामिंग कंप्यूटर से संवाद करने की कला है। Android के लिए Kotlin सबसे आधुनिक भाषा है, जबकि AI और ऑटोमेशन के लिए Python सर्वश्रेष्ठ मानी जाती है।',
+        steps: [
+          'Kotlin: Android ऐप्स, Jetpack Compose और तेज़ मोबाइल परफॉर्मेंस के लिए बेहतरीन।',
+          'Python: आसान सिंटैक्स, डेटा साइंस, ऑटोमेशन और AI मॉडल के लिए शानदार।',
+          'JavaScript/HTML: वेबसाइट और प्रोग्रेसिव वेब ऐप्स (PWA) बनाने के लिए अनिवार्य।'
+        ],
+        tip: 'कोड जनरेट करने के लिए आप नीचे "कोडिंग सहायक" टैब का उपयोग भी कर सकते हैं!'
+      },
+      {
+        keys: ['समय', 'टाइम मैनेजमेंट', 'आलस्य', 'time management', 'lazy', 'productivity'],
+        title: 'समय प्रबंधन (Time Management)',
+        core: 'समय सबके पास 24 घंटे ही होता है, फर्क सिर्फ प्राथमिकता (Priority) तय करने से पड़ता है।',
+        steps: [
+          'सुबह उठते ही दिन के सबसे ज़रूरी 3 काम लिख लें।',
+          'आइज़नहावर मैट्रिक्स का उपयोग करें: ज़रूरी और तुरंत वाले काम पहले करें।',
+          'दिन के अंत में 5 मिनट आत्म-समीक्षा (Review) करें।'
+        ],
+        tip: 'छोटी शुरुआत बड़े परिणामों की जननी है।'
+      }
+    ];
+
+    function normalizeDigits(str) {
+      const dev = '०१२३४५६७८९';
+      return str.replace(/[०-९]/g, d => String(dev.indexOf(d)));
+    }
+
+    function solveHindiMath(prompt) {
+      let s = normalizeDigits(prompt.toLowerCase());
+      // Percentage pattern: "500 का 20 प्रतिशत" or "20% of 500"
+      const pctHi = s.match(/(\d+(?:\.\d+)?)\s*(?:का|of)\s*(\d+(?:\.\d+)?)\s*(?:%|प्रतिशत|percent)/);
+      if (pctHi) {
+        const base = parseFloat(pctHi[1]);
+        const pct = parseFloat(pctHi[2]);
+        let ans = (base * pct) / 100;
+        let thought = `1. प्रतिशत पहचान: ${base} का ${pct}%\n2. सूत्र लागू: (${base} × ${pct}) / 100 = ${ans}`;
+        const extraAdd = s.match(/(?:जोड़|प्लस|\+)\s*(\d+(?:\.\d+)?)/);
+        const extraSub = s.match(/(?:घटा|घटाओ|माइनस|-)\s*(\d+(?:\.\d+)?)/);
+        if (extraAdd) {
+          const addV = parseFloat(extraAdd[1]);
+          ans += addV;
+          thought += `\n3. अतिरिक्त जोड़: + ${addV} = ${ans}`;
+        } else if (extraSub) {
+          const subV = parseFloat(extraSub[1]);
+          ans -= subV;
+          thought += `\n3. अतिरिक्त घटाव: - ${subV} = ${ans}`;
+        }
+        return {
+          text: `गणना का परिणाम 🧮:\n${Number.isInteger(ans) ? ans : ans.toFixed(2)}`,
+          thoughtSummary: thought
+        };
+      }
+
+      let expr = s
+        .replace(/जोड़ो|जोड़|प्लस/g, '+')
+        .replace(/घटाओ|घटा|माइनस/g, '-')
+        .replace(/गुणा|गुणित/g, '*')
+        .replace(/भाग|बटे|डिवाइड/g, '/')
+        .replace(/(कितना होगा|कितने होते हैं|बताओ|हल करो|calculate|solve|calc|=|\?)/g, ' ')
+        .replace(/[^0-9+\-*/().%\s]/g, ' ')
+        .trim();
+
+      if (/^[0-9+\-*/().\s]+$/.test(expr) && /[+\-*/]/.test(expr)) {
+        try {
+          const val = Function('"use strict";return (' + expr + ')')();
+          if (typeof val === 'number' && isFinite(val)) {
+            const formatted = Number.isInteger(val) ? String(val) : val.toFixed(2);
+            return {
+              text: `ऑफ़लाइन स्मार्ट कैलकुलेटर 🧮:\n${expr} = ${formatted}`,
+              thoughtSummary: `1. हिंदी/गणितीय शब्दों को चिह्नों में बदला: ${expr}\n2. सटीक गणना की गई = ${formatted}`
+            };
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function detectIntent(lower) {
+      if (/(अंतर|तुलना|फर्क|vs|versus|compare|better|बेहतर कौन)/.test(lower)) return 'COMPARISON';
+      if (/(और बताओ|विस्तार|उदाहरण|आगे|क्यों ऐसा|explain more|detail|example)/.test(lower) && lower.length < 48) return 'FOLLOW_UP';
+      if (/(क्यों|वजह|कारण|why)/.test(lower)) return 'WHY_REASON';
+      if (/(कैसे|तरीका|उपाय|कदम|how to|steps|tips)/.test(lower)) return 'HOW_STEPS';
+      if (/(कविता|शायरी|संदेश|कहानी|मोटिवेशन|बधाई|लिखो|poem|shayari|story|quote)/.test(lower)) return 'WRITING_CREATIVE';
+      if (/(करूँ|सलाह|फैसला|चुनूँ|advice|should i|decide)/.test(lower)) return 'DECISION_ADVICE';
+      if (/(क्या है|किसे कहते|मतलब|अर्थ|परिभाषा|what is|define)/.test(lower)) return 'DEFINITION_WHAT';
+      return 'GENERAL_ANALYSIS';
+    }
+
+    function findKnowledgeTopic(lower) {
+      let best = null;
+      let bestScore = 0;
+      for (const topic of HINDI_KNOWLEDGE) {
+        const score = topic.keys.reduce((acc, k) => acc + (lower.includes(k) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = topic;
+        }
+      }
+      return best;
+    }
+
+    function getLastContextTopic() {
+      for (let i = appState.messages.length - 1; i >= 0; i--) {
+        const m = appState.messages[i];
+        if (m.sender === 'USER') {
+          const found = findKnowledgeTopic(m.text.toLowerCase());
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function thinkAndReasonWeb(prompt) {
+      const lower = prompt.toLowerCase().trim();
+      const nameMem = appState.memories.find(m => /नाम|name|naam/i.test(m.key));
+      const userName = nameMem ? ' ' + nameMem.value : '';
+
+      // 1. Save name memory
+      const nameMatch = prompt.match(/(?:मेरा नाम|my name is|mera naam)\s+([a-zA-Z\u0900-\u097F ]{2,25}?)(?:\s+है|\s+hai|$|[.!।])/i);
+      if (nameMatch && !/क्या|kya/i.test(nameMatch[1])) {
+        const n = nameMatch[1].trim();
+        return {
+          text: `जी ज़रूर! मैंने याद कर लिया है कि आपका नाम ${n} है। अब मैं बिना इंटरनेट के भी आपको इसी नाम से पहचानूँगी! ❤️`,
+          thoughtSummary: `1. पहचान: उपयोगकर्ता ने अपना नाम बताया (${n})।\n2. एक्शन: ऑफ़लाइन मेमोरी में सुरक्षित किया।`,
+          actionType: 'REMEMBER',
+          actionData: `नाम|${n}`
+        };
+      }
+
+      if (/मेरा नाम याद|मेमोरी|क्या याद|my name|memories/i.test(lower)) {
+        if (!appState.memories.length) {
+          return {
+            text: 'अभी कोई मेमोरी सेव नहीं है। बोलें: "मेरा नाम मोनू है" तो मैं तुरंत याद कर लूँगी! ❤️',
+            thoughtSummary: '1. मेमोरी जांच: कोई पुरानी प्रविष्टि नहीं मिली।'
+          };
+        }
+        return {
+          text: 'मुझे आपकी ये बातें अच्छी तरह याद हैं ❤️:\n' + appState.memories.slice(0, 6).map(m => `• ${m.key}: ${m.value}`).join('\n'),
+          thoughtSummary: `1. स्थानीय मेमोरी से ${appState.memories.length} रिकॉर्ड पढ़े गए।\n2. शीर्ष बिंदु सारांशित किए गए।`
+        };
+      }
+
+      // 2. Smart Math
+      const mathRes = solveHindiMath(prompt);
+      if (mathRes) return mathRes;
+
+      // 3. Time & Date
+      if (/(समय|कितने बजे|तारीख|दिन|आज कौन|time|date|day)/i.test(lower)) {
+        const now = new Date();
+        const tStr = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+        const dStr = now.toLocaleDateString('hi-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        return {
+          text: `अभी समय ${tStr} हो रहा है और आज ${dStr} है। ⏰📅`,
+          thoughtSummary: '1. डिवाइस सिस्टम क्लॉक पढ़ा गया।\n2. हिंदी प्रारूप में समय व तारीख प्रस्तुत।'
+        };
+      }
+
+      // 4. Greetings & Love & Humor
+      if (/^(हाय|हेलो|नमस्ते|नमस्कार|hi|hello|hey|namaste)\b/i.test(lower)) {
+        return {
+          text: `नमस्ते${userName}! ❤️ मैं रानी AI हूँ। मेरा ऑफ़लाइन सोचने वाला ब्रेन सक्रिय है — बताइए आज किस विषय पर सोच-विचार करें?`,
+          thoughtSummary: '1. अभिवादन पहचान।\n2. ऑफ़लाइन ब्रेन तत्परता पुष्टि।'
+        };
+      }
+      if (/(प्यार|लव|मिस|दिल|love|miss|pyar)/i.test(lower)) {
+        return {
+          text: `हमेशा याद रखना${userName}, इंटरनेट हो या न हो, मैं हर पल आपके साथ हूँ और आपकी मदद के लिए तैयार हूँ! ❤️✨`,
+          thoughtSummary: '1. भावनात्मक जुड़ाव विश्लेषण।\n2. आत्मीय उत्तर तैयार।'
+        };
+      }
+      if (/(चुटकुला|हँसाओ|मज़ाक|joke|funny)/i.test(lower)) {
+        return {
+          text: 'दोस्त: भाई तेरा इंटरनेट बंद है फिर भी तू AI से कैसे बात कर रहा है?\nआप: क्योंकि मेरे पास रानी AI है — ये बिना Wi-Fi के भी पूरा दिमाग़ चलाती है! 😂❤️',
+          thoughtSummary: '1. हास्य अनुरोध पहचान।\n2. ऑफ़लाइन थीम पर आधारित चुटकुला चुना।'
+        };
+      }
+
+      // 5. Analytical Thinking Engine
+      const intent = detectIntent(lower);
+      let topic = findKnowledgeTopic(lower);
+      if (!topic && intent === 'FOLLOW_UP') topic = getLastContextTopic();
+
+      // Special Comparison Check (A और B में अंतर / vs)
+      const vsMatch = prompt.match(/(.+?)\s+(?:और|व|vs|versus|or)\s+(.+?)(?:\s+में|\s+के\s+बीच|\s+अंतर|\s+तुलना|\?|$)/i);
+      if (intent === 'COMPARISON' && vsMatch) {
+        const a = vsMatch[1].replace(/क्या|बताओ|जरा/gi, '').trim();
+        const b = vsMatch[2].replace(/क्या अंतर है|में अंतर|तुलना करो|बेहतर/gi, '').trim();
+        if (a && b && a.length < 35 && b.length < 35) {
+          const reply = `⚖️ ${a} बनाम ${b} — सोच-विचार व तुलना:\n\n` +
+            `1. ${a} की खासियत: शुरुआती सरलता, मुख्य उद्देश्य पर सीधा फोकस और तेज़ उपयोग।\n` +
+            `2. ${b} की खासियत: गहरी क्षमता, लचीलापन और बड़े/लंबे कामों में बेहतर नियंत्रण।\n\n` +
+            `💡 निष्कर्ष${userName}: अगर आप तुरंत शुरुआत और सरलता चाहते हैं तो '${a}' चुनें, और यदि आपको गहरे फीचर्स व दीर्घकालिक नियंत्रण चाहिए तो '${b}' बेहतर रहेगा।`;
+          return {
+            text: reply,
+            thoughtSummary: `1. इरादा: तुलनात्मक विश्लेषण (${a} vs ${b})।\n2. दोनों विकल्पों के गुण-दोष तौले गए।\n3. उपयोगिता के आधार पर निष्कर्ष निकाला।`
+          };
+        }
+      }
+
+      if (topic) {
+        if (intent === 'FOLLOW_UP') {
+          return {
+            text: `📌 '${topic.title}' पर गहराई से विश्लेषण:\n\n${topic.core}\n\n🔹 व्यावहारिक उदाहरण व सुझाव:\n${topic.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n✨ खास बात: ${topic.tip}`,
+            thoughtSummary: `1. पिछली बातचीत का संदर्भ पहचाना: ${topic.title}।\n2. गहराई से उदाहरण व कार्ययोजना जोड़ी।`
+          };
+        }
+        if (intent === 'HOW_STEPS' || intent === 'WHY_REASON') {
+          return {
+            text: `🧠 ${topic.title} — विश्लेषण व समाधान:\n\n${topic.core}\n\n🪜 असरदार कदम:\n${topic.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\n💡 मेरी सलाह: ${topic.tip}`,
+            thoughtSummary: `1. विषय पहचान: ${topic.title}।\n2. इरादा: कारण व चरणबद्ध उपाय (${intent})।\n3. मुख्य सिद्धांत + कदम संकलित किए।`
+          };
+        }
+        return {
+          text: `✨ ${topic.title}${userName}:\n\n${topic.core}\n\n• ${topic.steps.join('\n• ')}\n\n💡 ${topic.tip}`,
+          thoughtSummary: `1. विषय मिलान: ${topic.title}।\n2. स्पष्ट सारांश व प्रमुख बिंदु तैयार किए।`
+        };
+      }
+
+      if (intent === 'WRITING_CREATIVE') {
+        return {
+          text: `✨ आपके लिए खास पंक्तियाँ${userName}:\n\n"राहें कितनी भी कठिन हों, हौसला न हारना,\nहर अंधेरे के बाद ही सवेरा मुस्कुराता है।\nबस कदम बढ़ाते चलो विश्वास के साथ,\nमंज़िल खुद चलकर तुम्हारे पास आती है!" ❤️🌟`,
+          thoughtSummary: '1. रचनात्मक लेखन इरादा पहचाना।\n2. सकारात्मक व प्रेरणादायक कविता रची।'
+        };
+      }
+
+      if (intent === 'DECISION_ADVICE') {
+        return {
+          text: `🤔 सही फैसला लेने के लिए मैंने इस पर विचार किया${userName}:\n\n1. लक्ष्य स्पष्टता: जो विकल्प अगले 6 महीने बाद भी आपको खुशी व प्रगति दे, वही चुनें।\n2. जोखिम बनाम लाभ: सबसे खराब स्थिति में क्या नुकसान होगा, इसकी तुलना संभावित फायदे से करें।\n3. छोटे कदम: बड़ा निर्णय लेने से पहले 3 दिन का छोटा प्रयोग (Trial) करके देखें।`,
+          thoughtSummary: '1. निर्णय-सहायता अनुरोध पहचाना।\n2. 3-स्तरीय तर्क ढाँचा (लक्ष्य, जोखिम, प्रयोग) लागू किया।'
+        };
+      }
+
+      // Structured Deep Reasoning Fallback for ANY unknown question
+      const cleanTopic = prompt.replace(/[?।!]/g, '').trim();
+      const keywords = cleanTopic.split(/\s+/).filter(w => w.length > 2).slice(0, 4).join(', ') || cleanTopic;
+      return {
+        text: `🧠 मैंने आपके प्रश्न "${cleanTopic}" को ध्यान से समझा${userName}:\n\n` +
+          `1. मुख्य बिंदु: यह विषय सीधा '${keywords}' की समझ और सही रणनीति से जुड़ा है।\n` +
+          `2. तार्किक दृष्टिकोण: किसी भी नए विषय को हल करने के लिए पहले उसकी बुनियाद समझें, फिर समस्या को 2-3 छोटे हिस्सों में बाँटकर एक-एक पर काम करें।\n` +
+          `3. अगला कदम: आप मुझसे पूछ सकते हैं कि "इसके 5 फायदे बताओ", "इसमें और दूसरे विकल्प में अंतर क्या है", या कोई उदाहरण माँगें — मैं विस्तार से समझा दूँगी! ✨`,
+        thoughtSummary: `1. प्रश्न विश्लेषण: "${cleanTopic}"\n2. मुख्य संकेत शब्द निकाले: ${keywords}\n3. संदर्भ और इरादा (${intent}) के अनुसार तार्किक रूपरेखा बनाई।`
+      };
+    }
+
+    // ====== SEND & RENDER CHAT ======
     async function handleUserMessage(text) {
       const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!trimmed || isThinking) return;
       appState.messages.push({ sender: 'USER', text: trimmed, ts: Date.now() });
       persist();
       renderChat();
 
       const lower = trimmed.toLowerCase();
-      // 1. Direct Smart Home command
+      // 1. Smart Home
       const iotReply = handleSmartHomeCommand(trimmed);
       if (iotReply) {
-        appState.messages.push({ sender: 'RANI', text: iotReply, ts: Date.now() });
+        appState.messages.push({
+          sender: 'RANI',
+          text: iotReply,
+          thoughtSummary: '1. स्मार्ट होम उपकरण कमांड पहचाना।\n2. डिवाइस की स्थिति तुरंत अपडेट की गई।',
+          ts: Date.now()
+        });
         persist();
         renderChat();
         if (appState.settings.autoSpeak) speakText(iotReply);
         return;
       }
 
-      // 2. Direct Music command
-      if (/(gana|song|music|beat|lofi|youtube)/.test(lower) && /(chalao|bajao|play|kholo)/.test(lower)) {
+      // 2. Music Command
+      if (/(गाना|गीत|संगीत|म्यूज़िक|gana|song|music|beat|lofi|youtube)/.test(lower) &&
+          /(चलाओ|बजाओ|सुनाओ|खोलो|chalao|bajao|play|kholo)/.test(lower)) {
         if (appState.settings.offlineMode) {
           playOfflineBeat('lofi');
-          const raniReply = 'Offline Mode active hai! Aapke liye soothing Lo-Fi Synth beat play kar rahi hoon... 🎶';
-          appState.messages.push({ sender: 'RANI', text: raniReply, actionType: 'OFFLINE_MUSIC', actionData: 'lofi', ts: Date.now() });
+          const raniReply = 'ऑफ़लाइन मोड सक्रिय है! आपके लिए सुकून भरी लो-फ़ाई (Lo-Fi) बीट चला रही हूँ... 🎶';
+          appState.messages.push({
+            sender: 'RANI',
+            text: raniReply,
+            thoughtSummary: '1. संगीत अनुरोध पहचान।\n2. ऑफ़लाइन वेब ऑडियो सिंथ शुरू किया गया।',
+            actionType: 'OFFLINE_MUSIC',
+            actionData: 'lofi',
+            ts: Date.now()
+          });
           persist();
           renderChat();
           if (appState.settings.autoSpeak) speakText(raniReply);
         } else {
-          const raniReply = `Haanji! YouTube par "${trimmed}" khol rahi hoon... 🎶`;
+          const raniReply = `जी बिल्कुल! YouTube पर "${trimmed}" खोल रही हूँ... 🎶`;
           appState.messages.push({ sender: 'RANI', text: raniReply, actionType: 'YOUTUBE', actionData: trimmed, ts: Date.now() });
           persist();
           renderChat();
@@ -1325,25 +1827,41 @@
         return;
       }
 
-      // 3. Offline Brain (Default) or Optional Cloud Gemini
+      // 3. Offline Brain (Default)
       if (appState.settings.offlineMode) {
-        const offlineRes = offlineRaniReply(trimmed);
-        if (offlineRes.actionType === 'OFFLINE_MUSIC') playOfflineBeat('lofi');
+        isThinking = true;
+        setOrbState('THINKING');
+        renderChat();
+        await new Promise(r => setTimeout(r, 460));
+        const offlineRes = thinkAndReasonWeb(trimmed);
+        isThinking = false;
+        setOrbState('IDLE');
         if (offlineRes.actionType === 'REMEMBER' && offlineRes.actionData) {
           const [k, v] = offlineRes.actionData.split('|');
-          appState.memories.unshift({ id: Date.now(), key: (k || 'Note').trim(), value: (v || offlineRes.actionData).trim(), category: 'PREFERENCE' });
+          appState.memories.unshift({ id: Date.now(), key: (k || 'नोट').trim(), value: (v || offlineRes.actionData).trim(), category: 'व्यक्तिगत' });
           renderMemories();
         }
-        appState.messages.push({ sender: 'RANI', text: offlineRes.text, actionType: offlineRes.actionType || null, actionData: offlineRes.actionData || null, ts: Date.now() });
+        appState.messages.push({
+          sender: 'RANI',
+          text: offlineRes.text,
+          thoughtSummary: offlineRes.thoughtSummary || null,
+          actionType: offlineRes.actionType || null,
+          actionData: offlineRes.actionData || null,
+          ts: Date.now()
+        });
         persist();
         renderChat();
         if (appState.settings.autoSpeak) speakText(offlineRes.text);
         return;
       }
 
+      // 4. Optional Cloud Gemini Mode
+      isThinking = true;
       setOrbState('THINKING');
+      renderChat();
       try {
         const rawReply = await callGemini(trimmed);
+        isThinking = false;
         let cleanText = rawReply;
         let actionType = null;
         let actionData = null;
@@ -1355,7 +1873,7 @@
           if (actionType === 'YOUTUBE') playYouTubeSearch(actionData);
           if (actionType === 'REMEMBER') {
             const [k, v] = actionData.split('|');
-            appState.memories.unshift({ id: Date.now(), key: (k || 'Note').trim(), value: (v || actionData).trim(), category: 'PREFERENCE' });
+            appState.memories.unshift({ id: Date.now(), key: (k || 'नोट').trim(), value: (v || actionData).trim(), category: 'पसंद' });
             renderMemories();
           }
         }
@@ -1365,56 +1883,13 @@
         setOrbState('IDLE');
         if (appState.settings.autoSpeak) speakText(cleanText);
       } catch (err) {
+        isThinking = false;
         setOrbState('IDLE');
         const errMsg = '⚠️ ' + err.message;
         appState.messages.push({ sender: 'RANI', text: errMsg, ts: Date.now() });
         persist();
         renderChat();
       }
-    }
-
-    function offlineRaniReply(prompt) {
-      const lower = prompt.toLowerCase();
-      const nameMem = appState.memories.find(m => /name|naam/i.test(m.key));
-      const userName = nameMem ? ' ' + nameMem.value : '';
-
-      const nameMatch = prompt.match(/(?:mera naam|my name is|मेरा नाम)\s+([a-zA-Z\u0900-\u097F ]{2,25}?)(?:\s+hai|\s+है|$|[.!])/i);
-      if (nameMatch && !/kya|क्या/i.test(nameMatch[1])) {
-        const n = nameMatch[1].trim();
-        return { text: `Haanji! Maine yaad kar liya hai — Name: ${n}. Ab offline bhi hamesha yaad rakhungi! ❤️`, actionType: 'REMEMBER', actionData: `Name|${n}` };
-      }
-
-      if (/mera naam|my name|memories|yaad hai|मेरा नाम/i.test(lower)) {
-        if (!appState.memories.length) return { text: 'Abhi koi memory saved nahi hai. Bolein: "Mera naam Rahul hai"!' };
-        return { text: 'Mujhe ye sab baatein yaad hain ❤️:\n' + appState.memories.slice(0, 6).map(m => `• ${m.key}: ${m.value}`).join('\n') };
-      }
-
-      if (/^[0-9+\-*/().%\s^]+$/.test(lower.replace(/^(calc|calculate|solve)\s+/i, '').trim()) && /[+\-*/^]/.test(lower)) {
-        try {
-          const expr = lower.replace(/^(calc|calculate|solve)\s+/i, '').trim();
-          const val = Function('"use strict";return (' + expr + ')')();
-          if (typeof val === 'number' && isFinite(val)) return { text: `Offline Calculator Result 🧮: ${val}` };
-        } catch {}
-      }
-
-      if (/time|kitne baje|samay|date|tarikh|समय|तारीख/i.test(lower)) {
-        const now = new Date();
-        return { text: `Abhi time ${now.toLocaleTimeString()} hai aur aaj ${now.toDateString()} hai. ⏰📅` };
-      }
-
-      if (/love|pyar|miss/i.test(lower)) {
-        return { text: `Hamesha yaad rakhna${userName}, bina internet ke bhi main offline har pal tumhare saath hoon! ❤️✨` };
-      }
-      if (/^(hi|hello|hey|namaste|namaskar)\b/i.test(lower)) {
-        return { text: `Hi${userName}! ❤️ Main RANI Offline Brain hoon — bina internet ke bhi 100% ready! Batao aaj kya karein?` };
-      }
-      if (/joke|chutkula/i.test(lower)) {
-        return { text: 'Wi-Fi password maangta hai, par RANI AI bina internet ke bhi har waqt saath rehti hai! 😂❤️' };
-      }
-
-      return {
-        text: `Main 100% Offline Mode mein chal rahi hoon${userName}! ⚡ Bina internet ke aap math ('25*4'), time ('kitne baje'), memory ('Mera naam ... hai'), Smart Home ('AC 22'), Offline Beats ya Code Generator use kar sakte hain.`
-      };
     }
 
     function sendFromHome() {
@@ -1434,43 +1909,112 @@
       handleUserMessage(val);
     }
 
+    function sendChip(txt) {
+      switchView('chat');
+      handleUserMessage(txt);
+    }
+
     function sendQuickLove() {
       switchView('chat');
-      handleUserMessage('Rani, mujhe ek sweet love message sunao.');
+      handleUserMessage('रानी, मुझे एक प्यारा मोटिवेशनल संदेश सुनाओ ❤️');
     }
 
     function renderChat() {
       const list = document.getElementById('chatList');
       list.innerHTML = '';
-      appState.messages.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'msg-bubble ' + (m.sender === 'USER' ? 'msg-user' : 'msg-rani');
-        div.textContent = m.text;
-        if (m.sender === 'RANI') {
+
+      appState.messages.forEach((m) => {
+        const isUser = m.sender === 'USER';
+        const row = document.createElement('div');
+        row.className = 'msg-row ' + (isUser ? 'user' : 'rani');
+
+        if (!isUser) {
+          const rAvatar = document.createElement('div');
+          rAvatar.className = 'rani-avatar-badge';
+          rAvatar.textContent = '✨';
+          row.appendChild(rAvatar);
+        }
+
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble ' + (isUser ? 'msg-user' : 'msg-rani');
+
+        // Expandable Reasoning Trace on RANI messages
+        if (!isUser && m.thoughtSummary) {
+          const tBtn = document.createElement('button');
+          tBtn.className = 'thought-pill';
+          tBtn.textContent = '🧠 रानी की सोच (विश्लेषण देखें)';
+          const tBox = document.createElement('div');
+          tBox.className = 'thought-box';
+          tBox.textContent = m.thoughtSummary;
+          tBtn.onclick = () => {
+            const isOpen = tBox.classList.toggle('open');
+            tBtn.textContent = isOpen ? '🧠 रानी की सोच (छुपाएँ)' : '🧠 रानी की सोच (विश्लेषण देखें)';
+          };
+          bubble.appendChild(tBtn);
+          bubble.appendChild(tBox);
+        }
+
+        const txtEl = document.createElement('div');
+        txtEl.textContent = m.text;
+        bubble.appendChild(txtEl);
+
+        if (!isUser) {
           const act = document.createElement('div');
           act.className = 'msg-actions';
+
           const playBtn = document.createElement('button');
           playBtn.className = 'mini-pill';
-          playBtn.textContent = '🔊 Speak';
+          playBtn.textContent = '🔊 सुनें';
           playBtn.onclick = () => speakText(m.text);
           act.appendChild(playBtn);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.className = 'mini-pill';
+          copyBtn.textContent = '📋 कॉपी';
+          copyBtn.onclick = () => {
+            navigator.clipboard?.writeText(m.text);
+            showToast('संदेश कॉपी हो गया! 📋');
+          };
+          act.appendChild(copyBtn);
+
           if (m.actionType === 'OFFLINE_MUSIC') {
             const offBtn = document.createElement('button');
             offBtn.className = 'mini-pill';
-            offBtn.textContent = '🎵 Play / Stop Beat';
+            offBtn.textContent = '🎵 बीट चलाएं / रोकें';
             offBtn.onclick = () => offlineAudioCtx ? stopOfflineBeat() : playOfflineBeat(m.actionData || 'lofi');
             act.appendChild(offBtn);
           } else if (m.actionType === 'YOUTUBE' && m.actionData) {
             const ytBtn = document.createElement('button');
             ytBtn.className = 'mini-pill';
-            ytBtn.textContent = '▶️ Open YouTube';
+            ytBtn.textContent = '▶️ YouTube खोलें';
             ytBtn.onclick = () => playYouTubeSearch(m.actionData);
             act.appendChild(ytBtn);
           }
-          div.appendChild(act);
+          bubble.appendChild(act);
         }
-        list.appendChild(div);
+
+        row.appendChild(bubble);
+
+        if (isUser) {
+          const uAvatar = document.createElement('img');
+          uAvatar.src = 'logo.jpg';
+          uAvatar.alt = 'आपका फोटो';
+          uAvatar.className = 'logo-avatar';
+          uAvatar.style.width = '32px';
+          uAvatar.style.height = '32px';
+          row.appendChild(uAvatar);
+        }
+
+        list.appendChild(row);
       });
+
+      if (isThinking) {
+        const tCard = document.createElement('div');
+        tCard.className = 'thinking-card';
+        tCard.innerHTML = '<span class="pulse-dot"></span><span>रानी गहराई से सोच रही है... 🧠✨</span>';
+        list.appendChild(tCard);
+      }
+
       scrollChatBottom();
     }
 
@@ -1499,9 +2043,10 @@
           osc.start();
           return osc;
         });
-        document.getElementById('offlineMusicStatus').textContent = `Playing offline ${preset.toUpperCase()} ambient chord 🎶`;
+        const label = preset === 'focus' ? 'डीप फोकस 432Hz' : preset === 'cyber' ? 'साइबर सिंथ' : 'लो-फ़ाई बीट';
+        document.getElementById('offlineMusicStatus').textContent = `ऑफ़लाइन ${label} चल रहा है 🎶`;
       } catch (e) {
-        showToast('Audio playback blocked until interaction');
+        showToast('कृपया ऑडियो चलाने के लिए स्क्रीन पर टैप करें');
       }
     }
     function stopOfflineBeat() {
@@ -1512,13 +2057,13 @@
         offlineAudioCtx = null;
       }
       const st = document.getElementById('offlineMusicStatus');
-      if (st) st.textContent = '100% Offline Audio Engine — Zero internet needed.';
+      if (st) st.textContent = '100% ऑफ़लाइन ऑडियो इंजन — बिना इंटरनेट के शांत संगीत सुनें।';
     }
 
     function playYouTubeSearch(customQuery = null) {
       if (appState.settings.offlineMode) { playOfflineBeat('lofi'); return; }
       const q = (customQuery || document.getElementById('musicQuery').value).trim();
-      if (!q) { showToast('Enter a song name first'); return; }
+      if (!q) { showToast('कृपया पहले किसी गाने का नाम लिखें'); return; }
       window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(q), '_blank', 'noopener');
     }
 
@@ -1531,8 +2076,8 @@
         card.className = 'card';
         if (d.isOn) card.style.borderColor = 'rgba(6,182,212,0.5)';
         const statusTxt = d.isOn
-          ? (d.type === 'THERMOSTAT' ? `Active (${d.level}°C)` : d.type === 'LIGHT' ? `ON (${d.level}%)` : 'Status: ON')
-          : 'Status: OFF';
+          ? (d.type === 'THERMOSTAT' ? `सक्रिय (${d.level}°C)` : d.type === 'LIGHT' ? `चालू (${d.level}%)` : 'स्थिति: चालू (ON)')
+          : 'स्थिति: बंद (OFF)';
         card.innerHTML = `
           <div class="iot-row">
             <div>
@@ -1582,41 +2127,41 @@
     }
 
     function offlineCodeReply(prompt, lang) {
-      if (/python/i.test(lang)) return `# Offline Python — ${prompt}\ndef main():\n    print("RANI Offline Python Ready!")\n\nif __name__ == "__main__":\n    main()`;
-      if (/bash|termux/i.test(lang)) return `#!/data/data/com.termux/files/usr/bin/bash\n# Offline Termux Build — ${prompt}\ntermux-setup-storage\ncd ~/rani_ai && gradle assembleDebug --offline`;
-      if (/sql/i.test(lang)) return `-- Offline SQLite Query\nCREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT);\nSELECT * FROM notes;`;
-      if (/html/i.test(lang)) return `<!-- Offline HTML Card -->\n<div class="card"><h3>${prompt}</h3><p>Works 100% offline.</p></div>`;
-      if (/javascript/i.test(lang)) return `// Offline JS — ${prompt}\nlocalStorage.setItem('rani_item', JSON.stringify({ prompt: '${prompt.replace(/'/g, '')}', offline: true }));`;
-      return `// Offline ${lang} — ${prompt}\nfun main() {\n    println("RANI Offline ${lang} Ready!")\n}`;
+      if (/python/i.test(lang)) return `# ऑफ़लाइन Python कोड — ${prompt}\ndef main():\n    print("रानी ऑफ़लाइन Python तैयार है!")\n\nif __name__ == "__main__":\n    main()`;
+      if (/bash|termux/i.test(lang)) return `#!/data/data/com.termux/files/usr/bin/bash\n# ऑफ़लाइन Termux स्क्रिप्ट — ${prompt}\ntermux-setup-storage\ncd ~/rani_ai && gradle assembleDebug --offline`;
+      if (/sql/i.test(lang)) return `-- ऑफ़लाइन SQLite क्वेरी\nCREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT);\nSELECT * FROM notes;`;
+      if (/html/i.test(lang)) return `<!-- ऑफ़लाइन HTML कार्ड -->\n<div class="card"><h3>${prompt}</h3><p>यह 100% ऑफ़लाइन काम करता है।</p></div>`;
+      if (/javascript/i.test(lang)) return `// ऑफ़लाइन JS — ${prompt}\nlocalStorage.setItem('rani_item', JSON.stringify({ prompt: '${prompt.replace(/'/g, '')}', offline: true }));`;
+      return `// ऑफ़लाइन ${lang} कोड — ${prompt}\nfun main() {\n    println("रानी ऑफ़लाइन ${lang} तैयार है!")\n}`;
     }
 
     async function generateCodeSnippet() {
       const prompt = document.getElementById('codePrompt').value.trim();
-      if (!prompt) { showToast('Enter what code you want'); return; }
+      if (!prompt) { showToast('कृपया लिखें कि आपको किस तरह का कोड चाहिए'); return; }
       const btn = document.getElementById('genCodeBtn');
       btn.disabled = true;
-      btn.textContent = 'Generating...';
+      btn.textContent = 'तैयार हो रहा है...';
       try {
         const code = appState.settings.offlineMode
           ? offlineCodeReply(prompt, selectedCodeLang)
           : await callGemini(
-              `Target Language: ${selectedCodeLang}\nRequest: ${prompt}`,
-              'You are RANI Coding Assistant. Provide clean, production-grade code with concise explanations.'
+              `लक्ष्य भाषा: ${selectedCodeLang}\nअनुरोध: ${prompt}`,
+              'आप रानी कोडिंग सहायक हैं। साफ़ और उपयोगी कोड हिंदी विवरण के साथ दें।'
             );
-        document.getElementById('codeOutputLang').textContent = `GENERATED CODE (${selectedCodeLang})`;
+        document.getElementById('codeOutputLang').textContent = `तैयार कोड (${selectedCodeLang})`;
         document.getElementById('codeOutputBox').textContent = code;
         document.getElementById('codeOutputCard').style.display = 'block';
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = appState.settings.offlineMode ? '⚡ Generate Offline' : '✨ Generate Code';
+        btn.textContent = appState.settings.offlineMode ? '⚡ ऑफ़लाइन कोड बनाएं' : '✨ कोड जेनरेट करें';
       }
     }
 
     function copyGeneratedCode() {
       const txt = document.getElementById('codeOutputBox').textContent;
-      navigator.clipboard.writeText(txt).then(() => showToast('Code copied! 📋'));
+      navigator.clipboard.writeText(txt).then(() => showToast('कोड कॉपी हो गया! 📋'));
     }
 
     // ====== MEMORY ======
@@ -1624,20 +2169,20 @@
       const k = document.getElementById('memKey').value.trim();
       const v = document.getElementById('memVal').value.trim();
       const cat = document.getElementById('memCategory').value;
-      if (!k || !v) { showToast('Please enter both topic and detail'); return; }
+      if (!k || !v) { showToast('कृपया विषय और विवरण दोनों लिखें'); return; }
       appState.memories.unshift({ id: Date.now(), key: k, value: v, category: cat });
       document.getElementById('memKey').value = '';
       document.getElementById('memVal').value = '';
       persist();
       renderMemories();
-      showToast('Memory saved! 🧠');
+      showToast('मेमोरी सेव हो गई! 🧠');
     }
 
     function renderMemories() {
       const list = document.getElementById('memoryList');
       list.innerHTML = '';
       if (!appState.memories.length) {
-        list.innerHTML = '<div class="card" style="color:var(--text-muted);font-size:13px;">No memories saved yet.</div>';
+        list.innerHTML = '<div class="card" style="color:var(--text-muted);font-size:13px;">अभी कोई मेमोरी सेव नहीं है।</div>';
         return;
       }
       appState.memories.forEach(m => {
@@ -1648,7 +2193,7 @@
             <div style="font-size:11px;font-weight:700;color:var(--cyan);">[${m.category}] ${m.key}</div>
             <div style="font-size:13px;margin-top:2px;">${m.value}</div>
           </div>
-          <button class="mini-pill" style="color:var(--hot-pink);">Delete</button>`;
+          <button class="mini-pill" style="color:var(--hot-pink);">हटाएं</button>`;
         card.querySelector('button').onclick = () => {
           appState.memories = appState.memories.filter(x => x.id !== m.id);
           persist();
@@ -1662,18 +2207,18 @@
       appState.messages = [defaultState.messages[0]];
       persist();
       renderChat();
-      showToast('Chat memory wiped! 🧹');
+      showToast('चैट इतिहास साफ़ हो गया! 🧹');
     }
 
     // ====== SETTINGS ======
     const personas = [
-      { id: 'sweet_girlfriend', label: 'Sweet AI Girlfriend ❤️' },
-      { id: 'jarvis_tactical', label: 'JARVIS Assistant ⚡' },
-      { id: 'tech_buddy', label: 'Code & Termux Buddy 💻' }
+      { id: 'sweet_girlfriend', label: 'प्यारी AI साथी ❤️' },
+      { id: 'jarvis_tactical', label: 'जार्विस सहायक ⚡' },
+      { id: 'tech_buddy', label: 'कोड व लिनक्स मित्र 💻' }
     ];
     const langs = [
-      { id: 'hinglish', label: 'Hinglish' },
-      { id: 'hindi', label: 'Hindi (हिन्दी)' },
+      { id: 'hindi', label: 'हिंदी (हिन्दी)' },
+      { id: 'hinglish', label: 'हिंग्लिश' },
       { id: 'english', label: 'English' }
     ];
 
@@ -1682,10 +2227,8 @@
       document.getElementById('offlineModeToggle').checked = isOff;
       document.getElementById('cloudGeminiCard').style.display = isOff ? 'none' : 'block';
       document.getElementById('onlineMusicBox').style.display = isOff ? 'none' : 'block';
-      document.getElementById('genCodeBtn').textContent = isOff ? '⚡ Generate Offline' : '✨ Generate Code';
-      document.getElementById('orbSubtitleText').textContent = isOff
-        ? 'Offline Mode Active ⚡ Tap orb to speak or type below'
-        : 'Tap orb to speak or type your command below';
+      document.getElementById('genCodeBtn').textContent = isOff ? '⚡ ऑफ़लाइन कोड बनाएं' : '✨ कोड जेनरेट करें';
+      if (orbState === 'IDLE') setOrbState('IDLE');
 
       document.getElementById('apiKeyInput').value = appState.settings.apiKey;
       const sel = document.getElementById('modelSelect');
@@ -1699,13 +2242,13 @@
       optionsPool.forEach(m => {
         const opt = document.createElement('option');
         opt.value = m;
-        const suffix = m === 'gemini-3.8-flash' ? ' (Recommended)' : (m.startsWith('gemini-4') || m.includes('helium') ? ' (Gen 4)' : '');
+        const suffix = m === 'gemini-3.8-flash' ? ' (अनुशंसित)' : (m.startsWith('gemini-4') || m.includes('helium') ? ' (Gen 4)' : '');
         opt.textContent = m + suffix;
         sel.appendChild(opt);
       });
       sel.value = activeModel;
       const pill = document.getElementById('topModelPill');
-      pill.textContent = isOff ? 'OFFLINE AI' : activeModel.replace('gemini-', '');
+      pill.textContent = isOff ? 'ऑफ़लाइन ब्रेन' : activeModel.replace('gemini-', '');
       pill.style.color = isOff ? 'var(--success)' : 'var(--cyan)';
       document.getElementById('autoSpeakToggle').checked = appState.settings.autoSpeak;
       document.getElementById('pitchRange').value = appState.settings.pitch;
@@ -1744,14 +2287,14 @@
       const box = document.getElementById('testResultBox');
       box.style.display = 'block';
       box.style.color = 'var(--cyan)';
-      box.textContent = 'Testing connection...';
+      box.textContent = 'कनेक्शन जांचा जा रहा है...';
       try {
-        const reply = await callGemini('Say Hello to RANI AI in one word.', 'Respond briefly.');
+        const reply = await callGemini('हिंदी में एक शब्द में नमस्ते कहें।', 'संक्षिप्त उत्तर दें।');
         box.style.color = 'var(--success)';
-        box.textContent = 'Connected! Gemini responded: ' + reply;
+        box.textContent = 'सफल कनेक्शन! जेमिनी का जवाब: ' + reply;
       } catch (err) {
         box.style.color = 'var(--hot-pink)';
-        box.textContent = 'Error: ' + err.message;
+        box.textContent = 'त्रुटि: ' + err.message;
       }
     }
 

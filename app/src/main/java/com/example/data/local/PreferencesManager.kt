@@ -28,10 +28,10 @@ class PreferencesManager(private val context: Context) {
 
     val userSettingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
         val personaId = prefs[KEY_PERSONA] ?: PersonaStyle.SWEET_GIRLFRIEND.id
-        val languageId = prefs[KEY_LANGUAGE] ?: ResponseLanguage.HINGLISH.id
+        val languageId = prefs[KEY_LANGUAGE] ?: ResponseLanguage.HINDI.id
 
         val persona = PersonaStyle.entries.find { it.id == personaId } ?: PersonaStyle.SWEET_GIRLFRIEND
-        val language = ResponseLanguage.entries.find { it.id == languageId } ?: ResponseLanguage.HINGLISH
+        val language = ResponseLanguage.entries.find { it.id == languageId } ?: ResponseLanguage.HINDI
 
         UserSettings(
             offlineMode = prefs[KEY_OFFLINE_MODE] ?: true,

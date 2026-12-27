@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -91,6 +90,7 @@ import com.example.ui.theme.RaniTextPrimary
 import com.example.ui.theme.RaniTextSecondary
 import com.example.ui.viewmodel.RaniViewModel
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,7 +139,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Settings & AI Brain 🧠",
+                        text = "सेटिंग्स और AI ब्रेन 🧠",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -152,7 +152,7 @@ fun SettingsScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -170,7 +170,7 @@ fun SettingsScreen(
                 .padding(16.dp)
         ) {
             // Section 1: 100% Offline AI Brain
-            SectionHeader(icon = Icons.Default.Key, title = "RANI OFFLINE BRAIN (ZERO INTERNET)", color = RaniSuccess)
+            SectionHeader(icon = Icons.Default.Key, title = "रानी ऑफ़लाइन ब्रेन (बिना इंटरनेट)", color = RaniSuccess)
 
             CardContainer {
                 Row(
@@ -180,7 +180,7 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "100% Offline Mode (No Internet)",
+                            text = "100% ऑफ़लाइन मोड (बिना इंटरनेट)",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (userSettings.offlineMode) RaniSuccess else RaniTextPrimary
@@ -188,9 +188,9 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = if (userSettings.offlineMode) {
-                                "Active: Chat, Voice, Memory, Smart Home, Math, Music & Coding sab bina internet ke chal raha hai."
+                                "सक्रिय: चैट, सोच-विचार, आवाज़, मेमोरी, स्मार्ट होम, संगीत और कोडिंग सब बिना इंटरनेट चल रहा है।"
                             } else {
-                                "Cloud Gemini mode active (internet required)."
+                                "क्लाउड जेमिनी मोड सक्रिय (इंटरनेट आवश्यक है)।"
                             },
                             fontSize = 11.sp,
                             color = RaniTextSecondary
@@ -211,190 +211,40 @@ fun SettingsScreen(
                 if (!userSettings.offlineMode) {
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = "Google Gemini API Key (Optional Cloud Mode)",
+                        text = "गूगल जेमिनी API कुंजी (क्लाउड मोड के लिए)",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = RaniTextPrimary
                     )
                     Text(
-                        text = "Enter your custom Google AI Studio key below when using online mode.",
+                        text = "ऑनलाइन जेमिनी मॉडल चलाने के लिए नीचे अपनी API कुंजी डालें।",
                         fontSize = 11.sp,
                         color = RaniTextMuted
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                OutlinedTextField(
-                    value = apiKeyInput,
-                    onValueChange = {
-                        apiKeyInput = it
-                        viewModel.updateApiKey(it)
-                    },
-                    placeholder = { Text("AIzaSy... (leave empty for default)", color = RaniTextMuted, fontSize = 12.sp) },
-                    visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    trailingIcon = {
-                        IconButton(onClick = { showApiKey = !showApiKey }) {
-                            Icon(
-                                imageVector = if (showApiKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = "Toggle visibility",
-                                tint = RaniTextSecondary
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("api_key_input"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = RaniDarkBackground,
-                        unfocusedContainerColor = RaniDarkBackground,
-                        focusedBorderColor = RaniElectricCyan,
-                        unfocusedBorderColor = RaniCardBorder,
-                        focusedTextColor = RaniTextPrimary,
-                        unfocusedTextColor = RaniTextPrimary
-                    ),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Test Connection Button
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(RaniElectricCyan)
-                            .clickable(enabled = !isTestingConnection) {
-                                scope.launch {
-                                    isTestingConnection = true
-                                    connectionTestResult = null
-                                    val keyToTest = if (apiKeyInput.isNotBlank()) apiKeyInput else viewModel.userSettings.value.customApiKey
-                                    val result = viewModel.testApiKeyConnection(keyToTest, userSettings.modelName)
-                                    isTestingConnection = false
-                                    result.onSuccess {
-                                        connectionSuccess = true
-                                        connectionTestResult = "Connected! Gemini responded: $it"
-                                    }.onFailure {
-                                        connectionSuccess = false
-                                        connectionTestResult = it.localizedMessage ?: "Connection failed"
-                                    }
-                                }
-                            }
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                            .testTag("test_api_key_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (isTestingConnection) {
-                                CircularProgressIndicator(modifier = Modifier.size(14.dp), color = RaniDarkBackground, strokeWidth = 2.dp)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Testing...", color = RaniDarkBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            } else {
-                                Text("Test Connection ⚡", color = RaniDarkBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-
-                    // Save Confirmation
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Check, contentDescription = null, tint = RaniSuccess, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Auto-saved", fontSize = 11.sp, color = RaniTextSecondary)
-                    }
-                }
-
-                connectionTestResult?.let { msg ->
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(if (connectionSuccess) RaniSuccess.copy(alpha = 0.15f) else RaniHotPink.copy(alpha = 0.15f))
-                            .border(1.dp, if (connectionSuccess) RaniSuccess else RaniHotPink, RoundedCornerShape(8.dp))
-                            .padding(8.dp)
-                    ) {
-                        Text(
-                            text = msg,
-                            color = if (connectionSuccess) RaniSuccess else RaniHotPink,
-                            fontSize = 11.sp
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Model Selection Dropdown + Live Model Fetch
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "Gemini Model Identifier", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
-                        Text(
-                            text = "Gemini 4, Helium, 3.x & 2.5 active models",
-                            fontSize = 10.sp,
-                            color = RaniTextMuted
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 48.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(RaniNeonViolet.copy(alpha = 0.2f))
-                            .border(1.dp, RaniNeonViolet, RoundedCornerShape(10.dp))
-                            .clickable(enabled = !isFetchingModels) {
-                                scope.launch {
-                                    connectionTestResult = null
-                                    val keyToUse = if (apiKeyInput.isNotBlank()) apiKeyInput else viewModel.userSettings.value.customApiKey
-                                    val result = viewModel.fetchLiveModels(keyToUse)
-                                    result.onSuccess { models ->
-                                        connectionSuccess = true
-                                        connectionTestResult = "Loaded ${models.size} active Gemini models from Google API!"
-                                    }.onFailure { err ->
-                                        connectionSuccess = false
-                                        connectionTestResult = err.localizedMessage ?: "Unable to fetch live models"
-                                    }
-                                }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                            .testTag("fetch_live_models_button"),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (isFetchingModels) {
-                                CircularProgressIndicator(modifier = Modifier.size(14.dp), color = RaniNeonViolet, strokeWidth = 2.dp)
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Fetching...", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniNeonViolet)
-                            } else {
-                                Icon(Icons.Default.Refresh, contentDescription = "Fetch Live Models", tint = RaniNeonViolet, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Fetch Live", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniNeonViolet)
-                            }
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                ExposedDropdownMenuBox(
-                    expanded = modelDropdownExpanded,
-                    onExpandedChange = { modelDropdownExpanded = it }
-                ) {
                     OutlinedTextField(
-                        value = userSettings.modelName,
-                        onValueChange = {},
-                        readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modelDropdownExpanded) },
+                        value = apiKeyInput,
+                        onValueChange = {
+                            apiKeyInput = it
+                            viewModel.updateApiKey(it)
+                        },
+                        placeholder = { Text("AIzaSy... (यहाँ API कुंजी लिखें)", color = RaniTextMuted, fontSize = 12.sp) },
+                        visualTransformation = if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        trailingIcon = {
+                            IconButton(onClick = { showApiKey = !showApiKey }) {
+                                Icon(
+                                    imageVector = if (showApiKey) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = "दिखाएं या छुपाएं",
+                                    tint = RaniTextSecondary
+                                )
+                            }
+                        },
                         modifier = Modifier
-                            .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
                             .fillMaxWidth()
-                            .testTag("model_selector_dropdown"),
+                            .testTag("api_key_input"),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = RaniDarkBackground,
@@ -403,35 +253,182 @@ fun SettingsScreen(
                             unfocusedBorderColor = RaniCardBorder,
                             focusedTextColor = RaniTextPrimary,
                             unfocusedTextColor = RaniTextPrimary
-                        )
+                        ),
+                        singleLine = true
                     )
-                    ExposedDropdownMenu(
-                        expanded = modelDropdownExpanded,
-                        onDismissRequest = { modelDropdownExpanded = false }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        availableModels.forEach { m ->
-                            val badge = when {
-                                m == "gemini-3.8-flash" -> " (Recommended)"
-                                m.startsWith("gemini-4") || m.contains("helium") -> " (Gen 4)"
-                                else -> ""
-                            }
-                            DropdownMenuItem(
-                                text = { Text("$m$badge") },
-                                onClick = {
-                                    viewModel.updateModel(m)
-                                    modelDropdownExpanded = false
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(RaniElectricCyan)
+                                .clickable(enabled = !isTestingConnection) {
+                                    scope.launch {
+                                        isTestingConnection = true
+                                        connectionTestResult = null
+                                        val keyToTest = if (apiKeyInput.isNotBlank()) apiKeyInput else viewModel.userSettings.value.customApiKey
+                                        val result = viewModel.testApiKeyConnection(keyToTest, userSettings.modelName)
+                                        isTestingConnection = false
+                                        result.onSuccess {
+                                            connectionSuccess = true
+                                            connectionTestResult = "कनेक्शन सफल! जेमिनी उत्तर: $it"
+                                        }.onFailure {
+                                            connectionSuccess = false
+                                            connectionTestResult = it.localizedMessage ?: "कनेक्शन असफल"
+                                        }
+                                    }
                                 }
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .testTag("test_api_key_button"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (isTestingConnection) {
+                                    CircularProgressIndicator(modifier = Modifier.size(14.dp), color = RaniDarkBackground, strokeWidth = 2.dp)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("जाँच जारी...", color = RaniDarkBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                } else {
+                                    Text("कनेक्शन जाँचें ⚡", color = RaniDarkBackground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Check, contentDescription = null, tint = RaniSuccess, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("अपने आप सेव", fontSize = 11.sp, color = RaniTextSecondary)
+                        }
+                    }
+
+                    connectionTestResult?.let { msg ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (connectionSuccess) RaniSuccess.copy(alpha = 0.15f) else RaniHotPink.copy(alpha = 0.15f))
+                                .border(1.dp, if (connectionSuccess) RaniSuccess else RaniHotPink, RoundedCornerShape(8.dp))
+                                .padding(8.dp)
+                        ) {
+                            Text(
+                                text = msg,
+                                color = if (connectionSuccess) RaniSuccess else RaniHotPink,
+                                fontSize = 11.sp
                             )
                         }
                     }
-                }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = "जेमिनी मॉडल चुनें", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
+                            Text(
+                                text = "Gemini 4, Helium, 3.x और 2.5 मॉडल",
+                                fontSize = 10.sp,
+                                color = RaniTextMuted
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(RaniNeonViolet.copy(alpha = 0.2f))
+                                .border(1.dp, RaniNeonViolet, RoundedCornerShape(10.dp))
+                                .clickable(enabled = !isFetchingModels) {
+                                    scope.launch {
+                                        connectionTestResult = null
+                                        val keyToUse = if (apiKeyInput.isNotBlank()) apiKeyInput else viewModel.userSettings.value.customApiKey
+                                        val result = viewModel.fetchLiveModels(keyToUse)
+                                        result.onSuccess { models ->
+                                            connectionSuccess = true
+                                            connectionTestResult = "${models.size} सक्रिय जेमिनी मॉडल लोड हो गए!"
+                                        }.onFailure { err ->
+                                            connectionSuccess = false
+                                            connectionTestResult = err.localizedMessage ?: "लाइव मॉडल लोड नहीं हो पाए"
+                                        }
+                                    }
+                                }
+                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .testTag("fetch_live_models_button"),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (isFetchingModels) {
+                                    CircularProgressIndicator(modifier = Modifier.size(14.dp), color = RaniNeonViolet, strokeWidth = 2.dp)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("लोड हो रहा है...", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniNeonViolet)
+                                } else {
+                                    Icon(Icons.Default.Refresh, contentDescription = "लाइव मॉडल लाएं", tint = RaniNeonViolet, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("लाइव लाएं", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniNeonViolet)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    ExposedDropdownMenuBox(
+                        expanded = modelDropdownExpanded,
+                        onExpandedChange = { modelDropdownExpanded = it }
+                    ) {
+                        OutlinedTextField(
+                            value = userSettings.modelName,
+                            onValueChange = {},
+                            readOnly = true,
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = modelDropdownExpanded) },
+                            modifier = Modifier
+                                .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
+                                .fillMaxWidth()
+                                .testTag("model_selector_dropdown"),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = RaniDarkBackground,
+                                unfocusedContainerColor = RaniDarkBackground,
+                                focusedBorderColor = RaniElectricCyan,
+                                unfocusedBorderColor = RaniCardBorder,
+                                focusedTextColor = RaniTextPrimary,
+                                unfocusedTextColor = RaniTextPrimary
+                            )
+                        )
+                        ExposedDropdownMenu(
+                            expanded = modelDropdownExpanded,
+                            onDismissRequest = { modelDropdownExpanded = false }
+                        ) {
+                            availableModels.forEach { m ->
+                                val badge = when {
+                                    m == "gemini-3.8-flash" -> " (अनुशंसित)"
+                                    m.startsWith("gemini-4") || m.contains("helium") -> " (Gen 4)"
+                                    else -> ""
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("$m$badge") },
+                                    onClick = {
+                                        viewModel.updateModel(m)
+                                        modelDropdownExpanded = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section 2: Persona & Companion Style
-            SectionHeader(icon = Icons.Default.Psychology, title = "RANI COMPANION PERSONALITY", color = RaniNeonViolet)
+            // Section 2: Persona
+            SectionHeader(icon = Icons.Default.Psychology, title = "रानी का व्यक्तित्व और अंदाज़", color = RaniNeonViolet)
 
             CardContainer {
                 PersonaStyle.entries.forEach { persona ->
@@ -470,8 +467,8 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section 3: Language Settings
-            SectionHeader(icon = Icons.Default.RecordVoiceOver, title = "RESPONSE LANGUAGE", color = RaniNeonPink)
+            // Section 3: Language
+            SectionHeader(icon = Icons.Default.RecordVoiceOver, title = "उत्तर की भाषा चुनें", color = RaniNeonPink)
 
             CardContainer {
                 ResponseLanguage.entries.forEach { lang ->
@@ -504,7 +501,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Section 4: Voice & Speech Tuning
-            SectionHeader(icon = Icons.AutoMirrored.Filled.VolumeUp, title = "TEXT-TO-SPEECH VOICE TUNING", color = RaniElectricCyan)
+            SectionHeader(icon = Icons.AutoMirrored.Filled.VolumeUp, title = "रानी की आवाज़ सेटिंग्स", color = RaniElectricCyan)
 
             CardContainer {
                 Row(
@@ -513,8 +510,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Auto-Speak Responses", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
-                        Text("Speak RANI's answers out loud", fontSize = 11.sp, color = RaniTextSecondary)
+                        Text("जवाब बोलकर सुनाएं", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
+                        Text("रानी के उत्तर अपने आप आवाज़ में सुनाएं", fontSize = 11.sp, color = RaniTextSecondary)
                     }
                     Switch(
                         checked = userSettings.autoSpeakReplies,
@@ -528,9 +525,8 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Pitch Slider
                 Text(
-                    text = "Voice Pitch: ${String.format("%.2f", userSettings.speechPitch)}x (Female Tone)",
+                    text = "आवाज़ की मधुरता (Pitch): ${String.format(Locale.US, "%.2f", userSettings.speechPitch)}x",
                     fontSize = 12.sp,
                     color = RaniTextPrimary
                 )
@@ -544,9 +540,8 @@ fun SettingsScreen(
                     )
                 )
 
-                // Speed Slider
                 Text(
-                    text = "Speech Rate: ${String.format("%.2f", userSettings.speechRate)}x",
+                    text = "बोलने की गति (Speed): ${String.format(Locale.US, "%.2f", userSettings.speechRate)}x",
                     fontSize = 12.sp,
                     color = RaniTextPrimary
                 )
@@ -560,38 +555,38 @@ fun SettingsScreen(
                     )
                 )
 
-                // Test Voice Button
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(RaniDeepSurface)
                         .border(1.dp, RaniElectricCyan.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
                         .clickable {
-                            viewModel.speakMessage("Main yahin hoon! ❤️ Aapki voice settings bilkul perfect hain.")
+                            viewModel.speakMessage("नमस्ते! ❤️ मैं रानी हूँ, आपकी आवाज़ सेटिंग्स बिल्कुल सही हैं।")
                         }
                         .padding(10.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("Test RANI Voice 🔊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = RaniElectricCyan)
+                    Text("रानी की आवाज़ टेस्ट करें 🔊", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = RaniElectricCyan)
                 }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Section 5: Claude / Termux Code Generation Prompt
-            SectionHeader(icon = Icons.Default.Terminal, title = "PROMPT FOR CLAUDE & TERMUX WORKFLOW", color = RaniNeonViolet)
+            // Section 5: Termux Prompt
+            SectionHeader(icon = Icons.Default.Terminal, title = "टर्मक्स कोड प्रॉम्प्ट", color = RaniNeonViolet)
 
             CardContainer {
                 Text(
-                    text = "Claude Prompt Generator 📝",
+                    text = "टर्मक्स बिल्ड प्रॉम्प्ट 📝",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = RaniTextPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Claude se RANI AI ke features aur Termux compatible code likhwane ke liye ye prompt copy karein:",
+                    text = "टर्मक्स में APK बनाने के लिए नीचे दिया गया प्रॉम्प्ट कॉपी करें:",
                     fontSize = 11.sp,
                     color = RaniTextSecondary
                 )
@@ -616,18 +611,20 @@ fun SettingsScreen(
 
                 Box(
                     modifier = Modifier
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(RaniNeonViolet)
                         .clickable {
                             clipboardManager.setText(AnnotatedString(claudeTermuxMasterPrompt))
-                            Toast.makeText(context, "Prompt copied for Claude! 📋", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "प्रॉम्प्ट कॉपी हो गया! 📋", Toast.LENGTH_SHORT).show()
                         }
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.ContentCopy, contentDescription = null, tint = RaniDarkBackground, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Copy Claude Prompt", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniDarkBackground)
+                        Text("प्रॉम्प्ट कॉपी करें", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RaniDarkBackground)
                     }
                 }
             }
@@ -635,7 +632,7 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Section 6: Privacy & Storage
-            SectionHeader(icon = Icons.Default.Security, title = "PRIVACY & LOCAL STORAGE", color = RaniHotPink)
+            SectionHeader(icon = Icons.Default.Security, title = "गोपनीयता और लोकल स्टोरेज", color = RaniHotPink)
 
             CardContainer {
                 Row(
@@ -644,8 +641,8 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Conversation Memory", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
-                        Text("Remember recent context locally", fontSize = 11.sp, color = RaniTextSecondary)
+                        Text("बातचीत याद रखें (मेमोरी)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = RaniTextPrimary)
+                        Text("पिछली बातों का संदर्भ फ़ोन में सुरक्षित रखें", fontSize = 11.sp, color = RaniTextSecondary)
                     }
                     Switch(
                         checked = userSettings.memoryEnabled,
@@ -662,12 +659,13 @@ fun SettingsScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(RaniHotPink.copy(alpha = 0.15f))
                         .border(1.dp, RaniHotPink, RoundedCornerShape(10.dp))
                         .clickable {
                             viewModel.clearChatHistory()
-                            Toast.makeText(context, "All chat memory wiped clean! 🧹", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "पूरी चैट मेमोरी साफ़ हो गई! 🧹", Toast.LENGTH_SHORT).show()
                         }
                         .padding(10.dp),
                     contentAlignment = Alignment.Center
@@ -675,7 +673,7 @@ fun SettingsScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.DeleteForever, contentDescription = null, tint = RaniHotPink, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Clear All Chat Memory", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = RaniHotPink)
+                        Text("सारी चैट मेमोरी मिटाएं", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = RaniHotPink)
                     }
                 }
             }

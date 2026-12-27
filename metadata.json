@@ -1,5 +1,5 @@
 {
-  "name": "RANI AI",
+  "name": "रानी AI",
   "description": "Futuristic AI Girlfriend & Smart JARVIS Assistant with voice, app automation, YouTube music, coding guide, and Gemini brain.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

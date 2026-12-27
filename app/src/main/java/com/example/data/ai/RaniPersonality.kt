@@ -93,7 +93,8 @@ object RaniPersonality {
     data class ParsedResponse(
         val cleanText: String,
         val actionType: String? = null,
-        val actionData: String? = null
+        val actionData: String? = null,
+        val thoughtSummary: String? = null
     )
 
     fun parseResponse(rawResponse: String): ParsedResponse {

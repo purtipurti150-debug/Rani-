@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,15 +22,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -70,7 +69,6 @@ import com.example.ui.theme.RaniDarkBackground
 import com.example.ui.theme.RaniDeepSurface
 import com.example.ui.theme.RaniElectricCyan
 import com.example.ui.theme.RaniHotPink
-import com.example.ui.theme.RaniNeonPink
 import com.example.ui.theme.RaniNeonViolet
 import com.example.ui.theme.RaniTextMuted
 import com.example.ui.theme.RaniTextPrimary
@@ -122,7 +120,7 @@ fun CodingAssistantScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Coding & Termux Assistant 💻",
+                        text = "कोडिंग और टर्मक्स असिस्टेंट 💻",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -135,7 +133,7 @@ fun CodingAssistantScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -168,7 +166,7 @@ fun CodingAssistantScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("AI Code Generator", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("AI कोड जेनरेटर", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 )
@@ -179,23 +177,21 @@ fun CodingAssistantScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Terminal, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Termux Build Guide", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text("टर्मक्स बिल्ड गाइड", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 )
             }
 
             if (selectedTab == 0) {
-                // Tab 1: AI Code Generator
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {
-                    // Language Selector Chips
                     Text(
-                        text = "SELECT LANGUAGE",
+                        text = "प्रोग्रामिंग भाषा चुनें",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextSecondary
@@ -211,6 +207,7 @@ fun CodingAssistantScreen(
                             val isSelected = selectedLanguage == lang
                             Box(
                                 modifier = Modifier
+                                    .defaultMinSize(minHeight = 40.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (isSelected) RaniNeonViolet else RaniCardSurface)
                                     .border(
@@ -219,7 +216,8 @@ fun CodingAssistantScreen(
                                         RoundedCornerShape(12.dp)
                                     )
                                     .clickable { selectedLanguage = lang }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = lang,
@@ -233,11 +231,10 @@ fun CodingAssistantScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // Input Field
                     OutlinedTextField(
                         value = codePrompt,
                         onValueChange = { codePrompt = it },
-                        placeholder = { Text("Describe what code you want RANI to write...", color = RaniTextMuted, fontSize = 13.sp) },
+                        placeholder = { Text("बताएं कि आपको किस काम के लिए कोड चाहिए...", color = RaniTextMuted, fontSize = 13.sp) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("coding_prompt_input"),
@@ -266,13 +263,13 @@ fun CodingAssistantScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Generate Button
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
                         Box(
                             modifier = Modifier
+                                .defaultMinSize(minHeight = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(RaniNeonViolet)
                                 .clickable {
@@ -281,7 +278,7 @@ fun CodingAssistantScreen(
                                         keyboardController?.hide()
                                         viewModel.generateCode(codePrompt, selectedLanguage)
                                     } else {
-                                        Toast.makeText(context, "Please enter a code prompt", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "कृपया कोड का विवरण लिखें", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                                 .padding(horizontal = 18.dp, vertical = 10.dp)
@@ -296,12 +293,12 @@ fun CodingAssistantScreen(
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Generating...", color = RaniDarkBackground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text("तैयार हो रहा है...", color = RaniDarkBackground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 } else {
                                     Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = RaniDarkBackground, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        if (userSettings.offlineMode) "Generate Offline ⚡" else "Generate with Gemini",
+                                        if (userSettings.offlineMode) "ऑफ़लाइन कोड बनाएं ⚡" else "जेमिनी से कोड बनाएं",
                                         color = RaniDarkBackground,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
@@ -311,10 +308,9 @@ fun CodingAssistantScreen(
                         }
                     }
 
-                    // Quick Prompt Suggestions
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
-                        text = "QUICK SUGGESTIONS",
+                        text = "त्वरित उदाहरण",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextSecondary
@@ -332,13 +328,12 @@ fun CodingAssistantScreen(
                                     codePrompt = p
                                     viewModel.generateCode(p, selectedLanguage)
                                 }
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
+                                .padding(horizontal = 12.dp, vertical = 10.dp)
                         ) {
                             Text(text = "✨ $p", fontSize = 12.sp, color = RaniTextPrimary)
                         }
                     }
 
-                    // Error Message
                     errorMessage?.let { err ->
                         Spacer(modifier = Modifier.height(12.dp))
                         Box(
@@ -353,11 +348,10 @@ fun CodingAssistantScreen(
                         }
                     }
 
-                    // Output Code Block
                     generatedCode?.let { code ->
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "GENERATED CODE ($selectedLanguage)",
+                            text = "तैयार कोड ($selectedLanguage)",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = RaniElectricCyan
@@ -372,7 +366,7 @@ fun CodingAssistantScreen(
                                     language = selectedLanguage,
                                     code = code
                                 )
-                                Toast.makeText(context, "Snippet saved to memory! 💾", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "कोड मेमोरी में सेव हो गया! 💾", Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -380,7 +374,6 @@ fun CodingAssistantScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                 }
             } else {
-                // Tab 2: Termux Android Build Guide
                 TermuxGuideView()
             }
         }
@@ -393,12 +386,12 @@ fun TermuxGuideView() {
     val clipboardManager = LocalClipboardManager.current
 
     val steps = listOf(
-        Pair("1. Install Termux & Update Repositories", "pkg update && pkg upgrade -y\npkg install -y git curl wget openjdk-17 gradle"),
-        Pair("2. Grant Storage Access to Termux", "termux-setup-storage"),
-        Pair("3. Clone or Create your Android Project", "mkdir -p ~/projects && cd ~/projects\ngit clone <your_repo_url>\ncd <project_folder>"),
-        Pair("4. Install Android Command Line Tools in Termux", "pkg install -y aapt apksigner dx\n# Or use prebuilt Termux Android SDK"),
-        Pair("5. Build Debug APK using Gradle", "gradle assembleDebug\n# The APK will be generated at:\n# app/build/outputs/apk/debug/app-debug.apk"),
-        Pair("6. Install APK Directly to Phone from Termux", "termux-open app/build/outputs/apk/debug/app-debug.apk")
+        Pair("1. Termux इंस्टॉल व अपडेट करें", "pkg update && pkg upgrade -y\npkg install -y git curl wget openjdk-17 gradle"),
+        Pair("2. स्टोरेज की अनुमति दें", "termux-setup-storage"),
+        Pair("3. प्रोजेक्ट फ़ोल्डर में जाएं", "mkdir -p ~/projects && cd ~/projects\ngit clone <your_repo_url>\ncd <project_folder>"),
+        Pair("4. Android टूल्स इंस्टॉल करें", "pkg install -y aapt apksigner dx"),
+        Pair("5. Gradle से Debug APK बनाएं", "gradle assembleDebug\n# APK यहाँ बनेगा:\n# app/build/outputs/apk/debug/app-debug.apk"),
+        Pair("6. फ़ोन में सीधे APK इंस्टॉल करें", "termux-open app/build/outputs/apk/debug/app-debug.apk")
     )
 
     Column(
@@ -417,14 +410,14 @@ fun TermuxGuideView() {
         ) {
             Column {
                 Text(
-                    text = "📱 Build Android Apps Directly in Termux!",
+                    text = "📱 टर्मक्स से सीधे फ़ोन पर एंड्रॉयड ऐप बनाएं!",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = RaniElectricCyan
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Aap Claude ya Gemini se code generate karke Termux mein directly build kar sakte hain. Ye steps follow karein:",
+                    text = "नीचे दिए गए आसान कमांड्स कॉपी करके टर्मक्स में चलाएं:",
                     fontSize = 12.sp,
                     color = RaniTextPrimary
                 )
@@ -457,13 +450,12 @@ fun TermuxGuideView() {
                     IconButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(command))
-                            Toast.makeText(context, "Command copied! 📋", Toast.LENGTH_SHORT).show()
-                        },
-                        modifier = Modifier.size(28.dp)
+                            Toast.makeText(context, "कमांड कॉपी हो गया! 📋", Toast.LENGTH_SHORT).show()
+                        }
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "Copy command",
+                            contentDescription = "कमांड कॉपी करें",
                             tint = RaniTextSecondary,
                             modifier = Modifier.size(16.dp)
                         )

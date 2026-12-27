@@ -4,7 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,7 +114,7 @@ fun HistoryScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Memory & Saved Data 🧠",
+                        text = "मेमोरी और सेव डेटा 🧠",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -128,7 +127,7 @@ fun HistoryScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -136,7 +135,7 @@ fun HistoryScreen(
                 actions = {
                     if (selectedTab == 1) {
                         IconButton(onClick = { showAddMemoryDialog = true }) {
-                            Icon(Icons.Default.Add, contentDescription = "Add Memory", tint = RaniElectricCyan)
+                            Icon(Icons.Default.Add, contentDescription = "नई याद जोड़ें", tint = RaniElectricCyan)
                         }
                     }
                 },
@@ -168,7 +167,7 @@ fun HistoryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Chat (${chatMessages.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("चैट (${chatMessages.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 )
@@ -179,7 +178,7 @@ fun HistoryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Psychology, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Preferences (${userMemories.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("मेमोरी (${userMemories.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 )
@@ -190,7 +189,7 @@ fun HistoryScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Snippets (${savedSnippets.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            Text("कोड (${savedSnippets.size})", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 )
@@ -198,10 +197,9 @@ fun HistoryScreen(
 
             when (selectedTab) {
                 0 -> {
-                    // Chat History
                     if (chatMessages.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No chat history recorded yet.", color = RaniTextSecondary, fontSize = 14.sp)
+                            Text("अभी तक कोई चैट इतिहास सेव नहीं है।", color = RaniTextSecondary, fontSize = 14.sp)
                         }
                     } else {
                         LazyColumn(
@@ -226,7 +224,7 @@ fun HistoryScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = if (isUser) "You" else "RANI ❤️",
+                                            text = if (isUser) "आप" else "रानी ❤️",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 12.sp,
                                             color = if (isUser) RaniElectricCyan else RaniNeonPink
@@ -249,7 +247,6 @@ fun HistoryScreen(
                     }
                 }
                 1 -> {
-                    // Long-Term User Memories & Learned Preferences (Room Database)
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -264,7 +261,7 @@ fun HistoryScreen(
                                 .padding(12.dp)
                         ) {
                             Text(
-                                text = "💡 RANI automatically stores user preferences and personal facts here in Room SQLite database. She refers to these in future conversations to make your chats personal!",
+                                text = "💡 रानी आपकी पसंद और ज़रूरी बातें फ़ोन के लोकल डेटाबेस में याद रखती है, ताकि भविष्य में और बेहतर सोचकर जवाब दे सके!",
                                 fontSize = 12.sp,
                                 color = RaniTextPrimary,
                                 lineHeight = 17.sp
@@ -279,7 +276,7 @@ fun HistoryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "STORED PREFERENCES (${userMemories.size})",
+                                text = "सेव की गई यादें (${userMemories.size})",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = RaniTextSecondary
@@ -289,12 +286,12 @@ fun HistoryScreen(
                                 TextButton(
                                     onClick = {
                                         raniViewModel.clearAllMemories()
-                                        Toast.makeText(context, "Memories wiped!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "सभी यादें साफ़ हो गईं!", Toast.LENGTH_SHORT).show()
                                     }
                                 ) {
                                     Icon(Icons.Default.DeleteSweep, contentDescription = null, tint = RaniHotPink, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Clear All", fontSize = 11.sp, color = RaniHotPink)
+                                    Text("सब मिटाएं", fontSize = 11.sp, color = RaniHotPink)
                                 }
                             }
                         }
@@ -304,9 +301,9 @@ fun HistoryScreen(
                         if (userMemories.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("No long-term memories recorded yet.", color = RaniTextSecondary, fontSize = 13.sp)
+                                    Text("अभी कोई मेमोरी सेव नहीं है।", color = RaniTextSecondary, fontSize = 13.sp)
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    Text("Tell RANI things like 'Mera birthday 15 August ko hai'!", color = RaniTextMuted, fontSize = 11.sp)
+                                    Text("रानी से कहें: 'मेरा नाम मोनू है'!", color = RaniTextMuted, fontSize = 11.sp)
                                 }
                             }
                         } else {
@@ -358,13 +355,12 @@ fun HistoryScreen(
                                         IconButton(
                                             onClick = {
                                                 raniViewModel.deleteMemory(memory)
-                                                Toast.makeText(context, "Memory deleted", Toast.LENGTH_SHORT).show()
-                                            },
-                                            modifier = Modifier.size(32.dp)
+                                                Toast.makeText(context, "मेमोरी हटाई गई", Toast.LENGTH_SHORT).show()
+                                            }
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete",
+                                                contentDescription = "हटाएं",
                                                 tint = RaniTextSecondary,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -376,10 +372,9 @@ fun HistoryScreen(
                     }
                 }
                 2 -> {
-                    // Saved Snippets
                     if (savedSnippets.isEmpty()) {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("No code snippets saved yet.", color = RaniTextSecondary, fontSize = 14.sp)
+                            Text("अभी कोई कोड स्निपेट सेव नहीं है।", color = RaniTextSecondary, fontSize = 14.sp)
                         }
                     } else {
                         LazyColumn(
@@ -411,13 +406,12 @@ fun HistoryScreen(
                                         IconButton(
                                             onClick = {
                                                 codingViewModel.deleteSnippet(snippet)
-                                                Toast.makeText(context, "Snippet deleted", Toast.LENGTH_SHORT).show()
-                                            },
-                                            modifier = Modifier.size(28.dp)
+                                                Toast.makeText(context, "कोड हटाया गया", Toast.LENGTH_SHORT).show()
+                                            }
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Default.Delete,
-                                                contentDescription = "Delete",
+                                                contentDescription = "हटाएं",
                                                 tint = RaniHotPink,
                                                 modifier = Modifier.size(16.dp)
                                             )
@@ -439,7 +433,6 @@ fun HistoryScreen(
         }
     }
 
-    // Add Memory Dialog
     if (showAddMemoryDialog) {
         val dismissDialog = {
             focusManager.clearFocus(force = true)
@@ -449,15 +442,15 @@ fun HistoryScreen(
 
         AlertDialog(
             onDismissRequest = dismissDialog,
-            title = { Text("Add Personal Memory 💡", color = RaniTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
+            title = { Text("नई मेमोरी जोड़ें 💡", color = RaniTextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Enter a fact or preference for RANI to remember:", fontSize = 12.sp, color = RaniTextSecondary)
+                    Text("कोई जानकारी लिखें जिसे रानी याद रखे:", fontSize = 12.sp, color = RaniTextSecondary)
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = newMemoryKey,
                         onValueChange = { newMemoryKey = it },
-                        placeholder = { Text("Key (e.g. Favorite Food, Nickname)", fontSize = 12.sp, color = RaniTextMuted) },
+                        placeholder = { Text("विषय (जैसे: मेरा नाम, पसंदीदा खाना)", fontSize = 12.sp, color = RaniTextMuted) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = RaniTextPrimary,
                             unfocusedTextColor = RaniTextPrimary
@@ -469,7 +462,7 @@ fun HistoryScreen(
                     OutlinedTextField(
                         value = newMemoryValue,
                         onValueChange = { newMemoryValue = it },
-                        placeholder = { Text("Value (e.g. Biryani, Sonu)", fontSize = 12.sp, color = RaniTextMuted) },
+                        placeholder = { Text("विवरण (जैसे: मोनू मीणा)", fontSize = 12.sp, color = RaniTextMuted) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = RaniTextPrimary,
                             unfocusedTextColor = RaniTextPrimary
@@ -489,17 +482,17 @@ fun HistoryScreen(
                             newMemoryValue = ""
                             dismissDialog()
                             raniViewModel.saveMemory(keyToSave, valToSave)
-                            Toast.makeText(context, "Memory stored in Room database! 🧠", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "मेमोरी फ़ोन में सेव हो गई! 🧠", Toast.LENGTH_SHORT).show()
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = RaniNeonViolet)
                 ) {
-                    Text("Save", color = RaniDarkBackground, fontWeight = FontWeight.Bold)
+                    Text("सेव करें", color = RaniDarkBackground, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = dismissDialog) {
-                    Text("Cancel", color = RaniTextSecondary)
+                    Text("रद्द करें", color = RaniTextSecondary)
                 }
             },
             containerColor = RaniDeepSurface

@@ -11,5 +11,6 @@ data class ChatMessage(
     val text: String,
     val timestamp: Long = System.currentTimeMillis(),
     val actionType: String? = null, // "OPEN_APP", "YOUTUBE", "CODE", "DEVICE"
-    val actionData: String? = null
+    val actionData: String? = null,
+    val thoughtSummary: String? = null
 )

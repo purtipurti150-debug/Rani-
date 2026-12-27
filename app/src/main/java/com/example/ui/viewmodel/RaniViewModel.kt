@@ -151,7 +151,7 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                 if (userSettings.value.offlineMode) {
                     offlineAudioPlayer.playByQuery(songQuery)
                     val trackTitle = offlineAudioPlayer.currentTrackTitle.value ?: "Offline Lo-Fi Beat"
-                    val raniReply = "Offline Mode active hai! Aapke liye '$trackTitle' play kar rahi hoon... 🎶"
+                    val raniReply = "ऑफ़लाइन मोड सक्रिय है! आपके लिए '$trackTitle' चला रही हूँ... 🎶"
                     chatDao.insertMessage(
                         ChatMessage(
                             sender = "RANI",
@@ -164,7 +164,7 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                         textToSpeechHelper.speak(raniReply, userSettings.value.speechPitch, userSettings.value.speechRate)
                     }
                 } else {
-                    val raniReply = "Haanji! Abhi aapka gana shuru karti hoon... ❤️"
+                    val raniReply = "जी हाँ! अभी आपका गाना शुरू करती हूँ... ❤️"
                     chatDao.insertMessage(
                         ChatMessage(
                             sender = "RANI",
@@ -182,8 +182,8 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             // 2. Direct App Launch voice command (e.g., "WhatsApp kholo", "Settings kholo")
-            if (lower.contains("kholo") || lower.contains("open") || lower.contains("chalao")) {
-                val isExplicitOpen = lower.startsWith("open ") || lower.endsWith(" kholo") || lower.contains(" app kholo")
+            if (lower.contains("kholo") || lower.contains("open") || lower.contains("chalao") || lower.contains("खोलो") || lower.contains("चलाओ")) {
+                val isExplicitOpen = lower.startsWith("open ") || lower.endsWith(" kholo") || lower.contains(" app kholo") || lower.endsWith("खोलो")
                 if (isExplicitOpen) {
                     val (launched, feedback) = appLauncherHelper.findAndLaunchApp(trimmed)
                     if (launched) {
@@ -197,9 +197,13 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
-            // 3. AI Conversation (Offline Brain by default, optional Gemini when offlineMode == false)
+            // 3. AI Conversation (Offline Thinking Brain by default, optional Gemini when offlineMode == false)
             chatDao.insertMessage(ChatMessage(sender = "USER", text = trimmed))
             _isGenerating.value = true
+
+            if (userSettings.value.offlineMode) {
+                kotlinx.coroutines.delay(480)
+            }
 
             val currentHistory = chatMessages.value
             val result = aiRepository.generateRaniReply(
@@ -217,11 +221,12 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                         sender = "RANI",
                         text = parsed.cleanText,
                         actionType = parsed.actionType,
-                        actionData = parsed.actionData
+                        actionData = parsed.actionData,
+                        thoughtSummary = parsed.thoughtSummary
                     )
                 )
 
-                // Execute action if requested by Gemini
+                // Execute action if requested
                 when (parsed.actionType) {
                     "OPEN_APP" -> {
                         parsed.actionData?.let { appLauncherHelper.findAndLaunchApp(it) }

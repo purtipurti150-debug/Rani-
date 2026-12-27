@@ -1,8 +1,9 @@
-const CACHE_NAME = 'rani-ai-offline-v2';
+const CACHE_NAME = 'rani-ai-offline-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './logo.jpg'
 ];
 
 self.addEventListener('install', (event) => {

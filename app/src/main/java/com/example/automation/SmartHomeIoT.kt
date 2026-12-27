@@ -29,12 +29,12 @@ class SmartHomeBridge(private val context: Context) {
 
     private val _devices = MutableStateFlow(
         listOf(
-            SmartDevice("light_living", "Living Room Light", DeviceType.LIGHT, true, 80),
-            SmartDevice("light_bed", "Bedroom Light", DeviceType.LIGHT, false, 50),
-            SmartDevice("ac_thermostat", "AC Thermostat", DeviceType.THERMOSTAT, true, 23),
-            SmartDevice("fan_living", "Smart Ceiling Fan", DeviceType.FAN, true, 3),
-            SmartDevice("lock_front", "Front Door Lock", DeviceType.LOCK, true, 1),
-            SmartDevice("plug_kitchen", "Kitchen Smart Plug", DeviceType.PLUG, false, 0)
+            SmartDevice("light_living", "लिविंग रूम लाइट", DeviceType.LIGHT, true, 80),
+            SmartDevice("light_bed", "बेडरूम लाइट", DeviceType.LIGHT, false, 50),
+            SmartDevice("ac_thermostat", "AC थर्मोस्टेट", DeviceType.THERMOSTAT, true, 23),
+            SmartDevice("fan_living", "स्मार्ट सीलिंग फैन", DeviceType.FAN, true, 3),
+            SmartDevice("lock_front", "मुख्य दरवाज़ा लॉक", DeviceType.LOCK, true, 1),
+            SmartDevice("plug_kitchen", "किचन स्मार्ट प्लग", DeviceType.PLUG, false, 0)
         )
     )
     val devices: StateFlow<List<SmartDevice>> = _devices.asStateFlow()
@@ -46,9 +46,9 @@ class SmartHomeBridge(private val context: Context) {
             val dev = current[index]
             dev.isOn = !dev.isOn
             _devices.value = current
-            return "${dev.name} is now ${if (dev.isOn) "ON" else "OFF"}! 🏠"
+            return "${dev.name} अब ${if (dev.isOn) "चालू (ON)" else "बंद (OFF)"} है! 🏠"
         }
-        return "Device not found."
+        return "डिवाइस नहीं मिला।"
     }
 
     fun setDeviceLevel(id: String, level: Int): String {
@@ -59,51 +59,69 @@ class SmartHomeBridge(private val context: Context) {
             dev.level = level
             dev.isOn = true
             _devices.value = current
-            return "${dev.name} set to $level! 🏠"
+            return "${dev.name} को $level पर सेट कर दिया गया है! 🏠"
         }
-        return "Device not found."
+        return "डिवाइस नहीं मिला।"
     }
 
     /**
-     * Parses spoken or typed smart home commands (e.g., "Turn on living room light", "Set AC to 22 degrees")
+     * Parses spoken or typed smart home commands in Hindi/Hinglish/English
      */
     fun handleSmartHomeCommand(command: String): Pair<Boolean, String> {
         val lower = command.lowercase().trim()
 
         // 1. Temperature / Thermostat
-        if (lower.contains("temp") || lower.contains("thermostat") || lower.contains("ac") || lower.contains("degrees") || lower.contains("degree")) {
+        if (lower.contains("temp") || lower.contains("thermostat") || lower.contains("ac") ||
+            lower.contains("degrees") || lower.contains("degree") || lower.contains("एसी") || lower.contains("तापमान")
+        ) {
             val digits = lower.filter { it.isDigit() }
             if (digits.isNotEmpty()) {
-                val temp = digits.toInt()
+                val temp = digits.toInt().coerceIn(16, 30)
                 val acIndex = _devices.value.indexOfFirst { it.type == DeviceType.THERMOSTAT }
                 if (acIndex != -1) {
                     val ac = _devices.value[acIndex]
                     ac.level = temp
                     ac.isOn = true
                     _devices.value = _devices.value.toList()
-                    return Pair(true, "AC Thermostat set to $temp°C! ❄️")
+                    return Pair(true, "AC थर्मोस्टेट को $temp°C पर सेट कर दिया है! ❄️")
                 }
             }
         }
 
         // 2. Lights On/Off
-        val isTurnOn = lower.contains("on") || lower.contains("chalao") || lower.contains("jlao") || lower.contains("open")
-        val isTurnOff = lower.contains("off") || lower.contains("band") || lower.contains("close")
+        val isTurnOn = lower.contains("on") || lower.contains("chalao") || lower.contains("jlao") ||
+            lower.contains("open") || lower.contains("चालू") || lower.contains("जलाओ") || lower.contains("खोलो")
+        val isTurnOff = lower.contains("off") || lower.contains("band") || lower.contains("close") ||
+            lower.contains("बंद") || lower.contains("बुझा")
 
-        if (lower.contains("light") || lower.contains("banti") || lower.contains("batti") || lower.contains("bulb")) {
-            val target = if (lower.contains("bed")) "light_bed" else "light_living"
+        if (lower.contains("light") || lower.contains("banti") || lower.contains("batti") ||
+            lower.contains("bulb") || lower.contains("लाइट") || lower.contains("बत्ती") || lower.contains("बल्ब")
+        ) {
+            val target = if (lower.contains("bed") || lower.contains("बेड")) "light_bed" else "light_living"
             val current = _devices.value.toMutableList()
             val index = current.indexOfFirst { it.id == target }
             if (index != -1) {
                 current[index].isOn = isTurnOn && !isTurnOff
                 _devices.value = current
                 val devName = current[index].name
-                val status = if (current[index].isOn) "ON" else "OFF"
-                return Pair(true, "$devName is now $status! 💡")
+                val status = if (current[index].isOn) "चालू (ON)" else "बंद (OFF)"
+                return Pair(true, "$devName अब $status है! 💡")
             }
         }
 
-        // 3. General device matching
+        // 3. Fan / Lock / Plug general matching
+        if (lower.contains("fan") || lower.contains("पंखा") || lower.contains("पंख")) {
+            val current = _devices.value.toMutableList()
+            val index = current.indexOfFirst { it.type == DeviceType.FAN }
+            if (index != -1) {
+                if (isTurnOn) current[index].isOn = true
+                if (isTurnOff) current[index].isOn = false
+                _devices.value = current
+                return Pair(true, "${current[index].name} अब ${if (current[index].isOn) "चालू (ON)" else "बंद (OFF)"} है! 🌀")
+            }
+        }
+
+        // 4. General device matching
         for (dev in _devices.value) {
             val nameKeyword = dev.name.lowercase()
             if (lower.contains(nameKeyword) || lower.contains(dev.id)) {
@@ -113,11 +131,11 @@ class SmartHomeBridge(private val context: Context) {
                     if (isTurnOn) current[index].isOn = true
                     if (isTurnOff) current[index].isOn = false
                     _devices.value = current
-                    return Pair(true, "${dev.name} is now ${if (current[index].isOn) "ON" else "OFF"}! 🏠")
+                    return Pair(true, "${dev.name} अब ${if (current[index].isOn) "चालू (ON)" else "बंद (OFF)"} है! 🏠")
                 }
             }
         }
 
-        return Pair(false, "Smart home device samajh nahi aaya.")
+        return Pair(false, "स्मार्ट होम डिवाइस समझ नहीं आया।")
     }
 }

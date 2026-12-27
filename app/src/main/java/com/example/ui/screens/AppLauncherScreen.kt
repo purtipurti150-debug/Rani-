@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Launch
@@ -97,7 +96,7 @@ fun AppLauncherScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "App Launcher 📱",
+                        text = "ऐप्स लॉन्चर 📱",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -110,7 +109,7 @@ fun AppLauncherScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -125,15 +124,14 @@ fun AppLauncherScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Search Input
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { viewModel.onSearchQueryChanged(it) },
-                placeholder = { Text("Search installed apps...", color = RaniTextMuted, fontSize = 13.sp) },
+                placeholder = { Text("फ़ोन के ऐप्स खोजें...", color = RaniTextMuted, fontSize = 13.sp) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
+                        contentDescription = "खोजें",
                         tint = RaniElectricCyan
                     )
                 },
@@ -142,7 +140,7 @@ fun AppLauncherScreen(
                         IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear",
+                                contentDescription = "साफ़ करें",
                                 tint = RaniTextSecondary
                             )
                         }
@@ -164,7 +162,6 @@ fun AppLauncherScreen(
                 singleLine = true
             )
 
-            // Voice Command Tip
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -175,7 +172,7 @@ fun AppLauncherScreen(
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(
-                    text = "💡 Voice Tip: Home screen par mic daba kar bolein: 'WhatsApp kholo' ya 'YouTube chalao'",
+                    text = "💡 सुझाव: होम स्क्रीन पर माइक दबाकर बोलें — 'WhatsApp खोलो' या 'Chrome खोलो'",
                     fontSize = 11.sp,
                     color = RaniTextSecondary
                 )
@@ -198,7 +195,7 @@ fun AppLauncherScreen(
                             onLaunch = {
                                 val success = viewModel.launchApp(app.packageName)
                                 if (!success) {
-                                    Toast.makeText(context, "App launch nahi ho paya", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "ऐप नहीं खुल पाया", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         )
@@ -226,7 +223,6 @@ fun AppListItem(
             .testTag("app_item_${app.packageName}"),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // App Icon
         val bitmap = app.icon?.let { drawableToBitmap(it) }
         if (bitmap != null) {
             Image(
@@ -270,10 +266,10 @@ fun AppListItem(
             )
         }
 
-        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
+        IconButton(onClick = onToggleFavorite) {
             Icon(
                 imageVector = if (app.isFavorite) Icons.Default.Star else Icons.Outlined.StarBorder,
-                contentDescription = "Favorite",
+                contentDescription = "पसंदीदा",
                 tint = if (app.isFavorite) RaniWarning else RaniTextMuted,
                 modifier = Modifier.size(20.dp)
             )
@@ -281,7 +277,7 @@ fun AppListItem(
 
         Box(
             modifier = Modifier
-                .size(34.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(RaniElectricCyan.copy(alpha = 0.15f))
                 .clickable(onClick = onLaunch),
@@ -289,9 +285,9 @@ fun AppListItem(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.Launch,
-                contentDescription = "Launch",
+                contentDescription = "खोलें",
                 tint = RaniElectricCyan,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(18.dp)
             )
         }
     }

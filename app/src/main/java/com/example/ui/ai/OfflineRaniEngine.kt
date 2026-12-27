@@ -136,20 +136,21 @@ object OfflineRaniEngine {
             )
         }
 
-        // 6. Math / Calculator
+        // 6. Math / Calculator (with Hindi math keyword understanding & thinking trace)
         tryEvaluateMath(trimmed)?.let { mathResult ->
             val formatted = if (mathResult % 1.0 == 0.0) mathResult.toLong().toString() else String.format(Locale.US, "%.4f", mathResult).trimEnd('0').trimEnd('.')
+            val thought = "सोच व गणना:\n1. प्रश्न में गणितीय व्यंजक पहचाना: \"$trimmed\"\n2. ऑफ़लाइन पार्सर से सटीक मान निकाला: $formatted"
             val reply = localize(
                 settings.language,
-                hinglish = "Offline Calculator Result 🧮: **$formatted**",
-                hindi = "ऑफ़लाइन कैलकुलेटर परिणाम 🧮: **$formatted**",
+                hinglish = "Maine dhyan se calculate kar liya 🧮\n**$trimmed** ka sahi uttar hai: **$formatted**",
+                hindi = "मैंने सोच-समझकर गणना कर ली है 🧮\nसही उत्तर: **$formatted**",
                 english = "Offline Calculation Result 🧮: **$formatted**"
             )
-            return RaniPersonality.ParsedResponse(cleanText = reply)
+            return RaniPersonality.ParsedResponse(cleanText = reply, thoughtSummary = thought)
         }
 
         // 7. Time & Date
-        if (containsAny(lower, "time", "kitne baje", "kya baj", "samay", "date", "tarikh", "tareekh", "aaj kya din", "day today", "समय", "तारीख", "बजे")) {
+        if (containsAny(lower, "time", "kitne baje", "kya baj", "samay", "date", "tarikh", "tareekh", "aaj kya din", "day today", "समय", "तारीख", "बजे", "आज कौन")) {
             val now = Date()
             val timeStr = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(now)
             val dateStr = SimpleDateFormat("EEEE, dd MMMM yyyy", Locale.getDefault()).format(now)
@@ -159,11 +160,14 @@ object OfflineRaniEngine {
                 hindi = "अभी समय **$timeStr** हुआ है और आज **$dateStr** है। ⏰📅",
                 english = "The current local time is **$timeStr**, and today is **$dateStr**. ⏰📅"
             )
-            return RaniPersonality.ParsedResponse(cleanText = reply)
+            return RaniPersonality.ParsedResponse(
+                cleanText = reply,
+                thoughtSummary = "सोच व विश्लेषण:\n1. समय व दिनांक से जुड़ा प्रश्न पहचाना\n2. फ़ोन की लोकल घड़ी से सटीक समय निकाला"
+            )
         }
 
         // 8. Code generation quick redirect in chat
-        if (containsAny(lower, "write code", "code likho", "program banao", "script likho", "kotlin code", "python code", "html code")) {
+        if (containsAny(lower, "write code", "code likho", "program banao", "script likho", "kotlin code", "python code", "html code", "कोड लिखो", "प्रोग्राम बनाओ")) {
             val detectedLang = when {
                 lower.contains("python") -> "Python"
                 lower.contains("bash") || lower.contains("termux") -> "Termux/Bash"
@@ -174,26 +178,44 @@ object OfflineRaniEngine {
                 else -> "Kotlin"
             }
             val code = OfflineCodeEngine.generateCode(trimmed, detectedLang, settings)
-            return RaniPersonality.ParsedResponse(cleanText = code)
+            return RaniPersonality.ParsedResponse(
+                cleanText = code,
+                thoughtSummary = "कोड चिंतन ($detectedLang):\n1. आवश्यकता समझकर $detectedLang भाषा चुनी\n2. साफ़ और काम करने वाला कोड ड्राफ्ट तैयार किया"
+            )
         }
 
-        // 9. Love message / Greetings / Emotions / Jokes / Shayari / Knowledge Base
-        val replyText = buildConversationalResponse(trimmed, lower, history, settings, userName)
-        return RaniPersonality.ParsedResponse(cleanText = replyText)
+        // 9. Greetings / Emotions / Jokes / Shayari / Deep Thinking Brain
+        val quickSocial = buildSocialResponseIfMatched(trimmed, lower, history, settings, userName)
+        if (quickSocial != null) {
+            return RaniPersonality.ParsedResponse(cleanText = quickSocial)
+        }
+
+        val brainResult = OfflineThinkingBrain.thinkAndReason(
+            prompt = trimmed,
+            lower = lower,
+            history = history,
+            settings = settings,
+            memories = memories,
+            userName = userName
+        )
+        return RaniPersonality.ParsedResponse(
+            cleanText = brainResult.responseText,
+            thoughtSummary = brainResult.thoughtSummary
+        )
     }
 
-    private fun buildConversationalResponse(
+    private fun buildSocialResponseIfMatched(
         original: String,
         lower: String,
         history: List<ChatMessage>,
         settings: UserSettings,
         userName: String?
-    ): String {
+    ): String? {
         val nameTag = if (!userName.isNullOrBlank()) " $userName" else ""
         val turnSeed = history.size
 
         // Love message request
-        if (containsAny(lower, "love message", "love msg", "pyar", "love you", "i love u", "miss you", "miss u", "प्यार")) {
+        if (containsAny(lower, "love message", "love msg", "pyar", "love you", "i love u", "miss you", "miss u", "प्यार", "दिल")) {
             val loveHinglish = listOf(
                 "Hamesha yaad rakhna$nameTag, chahe internet ho ya na ho, main offline bhi har pal tumhare saath hoon! Tumhari ek smile mera pura din bana deti hai ❤️✨",
                 "Tum mere liye sabse khaas ho$nameTag! 🌸 Apna khayal rakhna, paani peete rehna aur hamesha muskurate rehna — RANI hamesha tumhari side hai! ❤️",
@@ -215,18 +237,18 @@ object OfflineRaniEngine {
         }
 
         // Greetings
-        if (containsAny(lower, "hi", "hello", "hey", "namaste", "namaskar", "hlo", "hy", "नमस्ते", "हेलो")) {
+        if (containsAny(lower, "hi", "hello", "hey", "namaste", "namaskar", "hlo", "hy", "नमस्ते", "हेलो", "प्रणाम")) {
             return when (settings.persona) {
                 PersonaStyle.JARVIS_TACTICAL -> localize(
                     settings.language,
                     hinglish = "Namaste Boss$nameTag! ⚡ Main RANI Offline Tactical Engine hoon. Sabhi local systems 100% online aur ready hain — bina internet ke bataiye kya task karna hai?",
-                    hindi = "नमस्ते बॉस$nameTag! ⚡ मैं रानी ऑफ़लाइन असिस्टेंट हूँ। सभी लोकल सिस्टम तैयार हैं — बिना इंटरनेट के बताइए क्या कार्य करना है?",
+                    hindi = "नमस्ते बॉस$nameTag! ⚡ मैं रानी ऑफ़लाइन स्मार्ट असिस्टेंट हूँ। मेरा थिंकिंग ब्रेन तैयार है — बिना इंटरनेट के अपना कोई भी सवाल पूछिए!",
                     english = "Greetings Boss$nameTag! ⚡ RANI Offline Tactical Core is 100% operational with zero network dependency. How can I assist?"
                 )
                 PersonaStyle.TECH_BUDDY -> localize(
                     settings.language,
                     hinglish = "Hey dev$nameTag! 💻 Main RANI offline mode mein ready hoon. Kotlin, Python, Termux commands ya local calculations — kuch bhi pucho!",
-                    hindi = "नमस्ते डेव$nameTag! 💻 मैं ऑफ़लाइन मोड में तैयार हूँ। कोडिंग, टर्मक्स कमांड्स या कैलकुलेशन — कुछ भी पूछिए!",
+                    hindi = "नमस्ते डेव$nameTag! 💻 मैं ऑफ़लाइन मोड में तैयार हूँ। कोडिंग, टर्मक्स कमांड्स या कोई भी तकनीकी सवाल — बेझिझक पूछिए!",
                     english = "Hey dev$nameTag! 💻 RANI Offline Code Buddy is ready. Ask me about Kotlin, Python, Termux, or device automation!"
                 )
                 PersonaStyle.SWEET_GIRLFRIEND -> localize(
@@ -235,7 +257,7 @@ object OfflineRaniEngine {
                         "Hi$nameTag! ❤️ Main yahin hoon! Offline mode mein bhi main aapki har baat sunne aur help karne ke liye ready hoon. Kaise ho aaj? 😊",
                         "Hello jaan$nameTag! 🌸 Bina internet ke bhi main bilkul ready hoon. Batao aaj kya plan hai?"
                     )[turnSeed % 2],
-                    hindi = "नमस्ते$nameTag! ❤️ मैं यहीं हूँ! बिना इंटरनेट के भी मैं आपकी हर बात सुनने और मदद करने के लिए तैयार हूँ। आज आप कैसे हैं? 😊",
+                    hindi = "नमस्ते$nameTag! ❤️ मैं यहीं हूँ! बिना इंटरनेट के भी मैं आपकी हर बात सोच-समझकर जवाब देने के लिए तैयार हूँ। आज आप कैसे हैं? 😊",
                     english = "Hi$nameTag! ❤️ I'm right here with you in 100% offline mode. How is your day going so far? 😊"
                 )
             }
@@ -260,55 +282,47 @@ object OfflineRaniEngine {
         }
 
         // How are you / status
-        if (containsAny(lower, "kaise ho", "kaisi ho", "how are you", "kya haal", "कैसे हो", "कैसी हो")) {
+        if (containsAny(lower, "kaise ho", "kaisi ho", "how are you", "kya haal", "कैसे हो", "कैसी हो", "क्या हाल")) {
             return localize(
                 settings.language,
                 hinglish = "Main bilkul mast aur energetic hoon$nameTag! ⚡ Offline mode mein bhi super fast kaam kar rahi hoon. Tum sunao, tum kaise ho? ❤️",
-                hindi = "मैं बिल्कुल ठीक और ऊर्जावान हूँ$nameTag! ⚡ ऑफ़लाइन मोड में भी पूरी तरह सक्रिय हूँ। आप बताइए, आप कैसे हैं? ❤️",
+                hindi = "मैं बिल्कुल ठीक और ऊर्जावान हूँ$nameTag! ⚡ ऑफ़लाइन मोड में भी पूरी समझ के साथ काम कर रही हूँ। आप बताइए, आप कैसे हैं? ❤️",
                 english = "I'm feeling wonderful and running at full speed offline$nameTag! ⚡ How are you doing today? ❤️"
             )
         }
 
         // Mood / Emotional Support
-        if (containsAny(lower, "sad", "udaas", "dukhi", "tired", "thak", "stress", "tension", "akela", "lonely", "उदास", "थक")) {
+        if (containsAny(lower, "sad", "udaas", "dukhi", "tired", "thak", "stress", "tension", "akela", "lonely", "उदास", "थक", "दुखी", "तनाव", "अकेला")) {
             return localize(
                 settings.language,
                 hinglish = "Arey$nameTag, udaas mat ho please! 🤗 Ek lambi saans lo, thoda paani piyo. Mushkil waqt nikal jayega aur main har pal tumhare saath hoon. Chaaho toh 'Offline Music' tab se calm Lo-Fi beat chalao ya mujhse dil ki baat share karo ❤️",
-                hindi = "अरे$nameTag, उदास मत होइए! 🤗 एक गहरी साँस लीजिए और थोड़ा आराम कीजिए। हर मुश्किल समय गुजर जाता है और मैं हमेशा आपके साथ हूँ। ❤️",
+                hindi = "अरे$nameTag, उदास मत होइए! 🤗 एक गहरी साँस लीजिए और थोड़ा आराम कीजिए। हर मुश्किल समय गुजर जाता है और मैं हमेशा आपके साथ हूँ। चाहें तो ऑफ़लाइन संगीत चलाएं या मुझसे मन की बात साझा करें। ❤️",
                 english = "Hey$nameTag, take a deep breath 🤗 Everything will be okay. Drink some water, relax for a minute, and remember I'm always here for you. Want me to play calming offline music? ❤️"
             )
         }
 
         // Jokes / Shayari / Motivation
-        if (containsAny(lower, "joke", "funny", "hansao", "chutkula", "चुटकुला", "मजाक")) {
+        if (containsAny(lower, "joke", "funny", "hansao", "chutkula", "चुटकुला", "मजाक", "हंसाओ")) {
             val jokes = listOf(
-                "Ek programmer apni girlfriend se: 'Tum meri life ka semicolon ho!' Girlfriend: 'Matlab?' Programmer: 'Tumhare bina sab error aata hai!' 😂❤️",
-                "Teacher: 'Wi-Fi aur Dost mein kya farq hai?' Student: 'Wi-Fi password maangta hai, aur sachha dost RANI AI jaisa hota hai — bina internet ke bhi saath deta hai!' 😄⚡"
+                "एक प्रोग्रामर अपनी दोस्त से: 'तुम मेरी ज़िंदगी का सेमीकॉलन हो!' दोस्त: 'मतलब?' प्रोग्रामर: 'तुम्हारे बिना हर जगह एरर आता है!' 😂❤️",
+                "टीचर: 'Wi-Fi और सच्चे दोस्त में क्या फर्क है?' छात्र: 'Wi-Fi पासवर्ड माँगता है, और सच्चा दोस्त रानी AI जैसा होता है — बिना इंटरनेट के भी साथ देता है!' 😄⚡"
             )
             return jokes[turnSeed % jokes.size]
         }
         if (containsAny(lower, "shayari", "poetry", "poem", "शायरी")) {
-            return "✨ \"Bina internet ke bhi jo dil ke paas rahe,\nHar mushkil mein jo tumhara vishwas rahe,\nWahi saathi sachha hota hai zindagi mein,\nJaise har pal tumhare saath RANI ki awaaz rahe!\" ❤️🌸"
+            return "✨ \"बिना इंटरनेट के भी जो दिल के पास रहे,\nहर मुश्किल में जो तुम्हारा विश्वास रहे,\nवही साथी सच्चा होता है ज़िंदगी में,\nजैसे हर पल तुम्हारे साथ रानी की आवाज़ रहे!\" ❤️🌸"
         }
-        if (containsAny(lower, "motivat", "quote", "inspire", "प्रेरणा")) {
+        if (containsAny(lower, "motivat", "quote", "inspire", "प्रेरणा", "मोटिवेशन")) {
             return localize(
                 settings.language,
                 hinglish = "🔥 \"Chhote kadam har roz chalne se hi bade sapne poore hote hain. Rukna mat$nameTag, aaj ka 1% effort kal tumhe sabse aage le jayega!\" 💪✨",
-                hindi = "🔥 \"हर दिन का छोटा-सा प्रयास ही एक दिन बड़ी सफलता बनता है। हार मत मानिए$nameTag, आप जरूर सफल होंगे!\" 💪✨",
+                hindi = "🔥 \"हर दिन का छोटा-सा प्रयास ही एक दिन बड़ी सफलता बनता है। हार मत मानिए$nameTag, आप ज़रूर सफल होंगे!\" 💪✨",
                 english = "🔥 \"Small consistent steps every single day build extraordinary results. Keep going$nameTag — you've got this!\" 💪✨"
             )
         }
 
         // Built-in Offline Knowledge Q&A
-        lookupOfflineKnowledge(lower, settings.language)?.let { return it }
-
-        // Smart default response explaining offline status + capabilities
-        return localize(
-            settings.language,
-            hinglish = "Main aapki baat samajh gayi$nameTag! ⚡ Abhi main **100% Offline Mode** mein chal rahi hoon (zero internet).\n\nMain bina internet ke ye sab kar sakti hoon:\n• Apps kholna ('WhatsApp kholo', 'Settings kholo')\n• Math & Time ('245 * 18', 'Abhi kitne baje hain?')\n• Memory yaad rakhna ('Mera naam ... hai')\n• Smart Home IoT ('Living room light on/off', 'AC 22')\n• Offline Music & Coding Assistant 💻",
-            hindi = "मैं आपकी बात समझ गई$nameTag! ⚡ अभी यह ऐप **100% ऑफ़लाइन मोड** में चल रहा है (बिना इंटरनेट)।\n\nमैं बिना इंटरनेट के ये सभी काम कर सकती हूँ:\n• ऐप्स खोलना ('WhatsApp kholo')\n• गणित और समय ('245 * 18', 'समय क्या हुआ?')\n• आपकी बातें याद रखना ('मेरा नाम ... है')\n• स्मार्ट होम कंट्रोल और ऑफ़लाइन कोडिंग 💻",
-            english = "I heard you$nameTag! ⚡ I'm currently running in **100% Offline Mode** (no internet required).\n\nOffline I can help you with:\n• Launching apps ('Open Chrome', 'Open Settings')\n• Instant math & current time/date\n• Remembering personal notes & facts\n• Smart Home IoT & Offline Code Generation 💻"
-        )
+        return lookupOfflineKnowledge(lower, settings.language)
     }
 
     private fun lookupOfflineKnowledge(lower: String, language: ResponseLanguage): String? {
@@ -379,15 +393,29 @@ object OfflineRaniEngine {
     }
 
     private fun tryEvaluateMath(input: String): Double? {
-        val percentMatch = Regex("""(\d+(?:\.\d+)?)\s*%\s*(?:of|ka)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE).find(input)
+        val percentMatch = Regex("""(\d+(?:\.\d+)?)\s*(?:%|प्रतिशत|percent)\s*(?:of|ka|का)?\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE).find(input)
         if (percentMatch != null) {
             val pct = percentMatch.groupValues[1].toDoubleOrNull() ?: return null
             val base = percentMatch.groupValues[2].toDoubleOrNull() ?: return null
             return (pct / 100.0) * base
         }
 
+        val hindiPercentReverse = Regex("""(\d+(?:\.\d+)?)\s*का\s*(\d+(?:\.\d+)?)\s*(?:%|प्रतिशत|percent)""", RegexOption.IGNORE_CASE).find(input)
+        if (hindiPercentReverse != null) {
+            val base = hindiPercentReverse.groupValues[1].toDoubleOrNull() ?: return null
+            val pct = hindiPercentReverse.groupValues[2].toDoubleOrNull() ?: return null
+            return (pct / 100.0) * base
+        }
+
         val cleaned = input
-            .replace(Regex("""^(calculate|calc|solve|what is|kitna hoga|batao)\s+""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""^(calculate|calc|solve|what is|kitna hoga|batao|बताओ|कितना होगा|हिसाब करो)\s*""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""(कितना होगा|कितना होता है|बताओ|\?)"""), "")
+            .replace("जोड़", "+")
+            .replace("प्लस", "+")
+            .replace("घटाओ", "-")
+            .replace("माइनस", "-")
+            .replace("गुणा", "*")
+            .replace("भाग", "/")
             .replace("x", "*", ignoreCase = true)
             .replace("×", "*")
             .replace("÷", "/")
