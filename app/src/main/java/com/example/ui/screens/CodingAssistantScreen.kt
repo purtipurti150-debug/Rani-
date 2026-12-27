@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +57,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -62,7 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.CodeBlockView
+import com.example.ui.components.LocalCodingBrainCard
 import com.example.ui.theme.RaniCardBorder
 import com.example.ui.theme.RaniCardSurface
 import com.example.ui.theme.RaniDarkBackground
@@ -82,8 +88,8 @@ fun CodingAssistantScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    val keyboardController = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val handleBack = {
         focusManager.clearFocus(force = true)
@@ -95,24 +101,33 @@ fun CodingAssistantScreen(
         handleBack()
     }
 
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importBrainUri(uri)
+        }
+    }
+
     var selectedTab by remember { mutableIntStateOf(0) }
 
     val languages = listOf("Kotlin", "Termux/Bash", "Python", "Java", "JavaScript", "SQL", "C++")
     var selectedLanguage by remember { mutableStateOf("Kotlin") }
     var codePrompt by remember { mutableStateOf("") }
 
-    val userSettings by viewModel.userSettings.collectAsState()
-    val generatedCode by viewModel.generatedCode.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-    val errorMessage by viewModel.errorMessage.collectAsState()
+    val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
+    val brainStatus by viewModel.brainStatus.collectAsStateWithLifecycle()
+    val generatedCode by viewModel.generatedCode.collectAsStateWithLifecycle()
+    val activeSourceLabel by viewModel.activeSourceLabel.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
 
     val quickPrompts = listOf(
-        "Jetpack Compose Login Screen with animation",
-        "Termux script to setup Android SDK and build APK",
-        "Android Room Database Entity & DAO setup",
-        "Python automation script for Telegram bot",
-        "Retrofit API client with Coroutines & Moshi",
-        "Termux package update and git clone commands"
+        "Jetpack Compose लॉगिन स्क्रीन या नोट्स कार्ड बनाएं",
+        "Termux से Android APK बनाने की स्क्रिप्ट लिखें",
+        "Android Room Database Entity & DAO कोड लिखें",
+        "Python में फ़ाइल सॉर्ट करने वाली ऑटोमेशन स्क्रिप्ट बनाएं",
+        "Kotlin MVVM ViewModel और StateFlow उदाहरण दें"
     )
 
     Scaffold(
@@ -120,7 +135,7 @@ fun CodingAssistantScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "कोडिंग और टर्मक्स असिस्टेंट 💻",
+                        text = "कोडिंग ब्रेन (1B–1.5B) 💻",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -190,6 +205,22 @@ fun CodingAssistantScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp)
                 ) {
+                    LocalCodingBrainCard(
+                        status = brainStatus,
+                        onSelectBrain = { viewModel.selectBrain(it) },
+                        onSelectBackend = { viewModel.setPreferredBackend(it) },
+                        onDownloadClick = { viewModel.downloadSelectedBrain() },
+                        onCancelDownload = { viewModel.cancelDownload() },
+                        onImportFileClick = {
+                            filePickerLauncher.launch(arrayOf("*/*"))
+                        },
+                        onLoadClick = { viewModel.loadSelectedBrain() },
+                        onUnloadClick = { viewModel.unloadBrain() },
+                        onDeleteClick = { viewModel.deleteSelectedBrain() }
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
                     Text(
                         text = "प्रोग्रामिंग भाषा चुनें",
                         fontSize = 11.sp,
@@ -207,7 +238,7 @@ fun CodingAssistantScreen(
                             val isSelected = selectedLanguage == lang
                             Box(
                                 modifier = Modifier
-                                    .defaultMinSize(minHeight = 40.dp)
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (isSelected) RaniNeonViolet else RaniCardSurface)
                                     .border(
@@ -216,7 +247,7 @@ fun CodingAssistantScreen(
                                         RoundedCornerShape(12.dp)
                                     )
                                     .clickable { selectedLanguage = lang }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                    .padding(horizontal = 14.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -234,7 +265,13 @@ fun CodingAssistantScreen(
                     OutlinedTextField(
                         value = codePrompt,
                         onValueChange = { codePrompt = it },
-                        placeholder = { Text("बताएं कि आपको किस काम के लिए कोड चाहिए...", color = RaniTextMuted, fontSize = 13.sp) },
+                        placeholder = {
+                            Text(
+                                "बताएं कि आपको किस काम के लिए कोड या बग फिक्स चाहिए...",
+                                color = RaniTextMuted,
+                                fontSize = 13.sp
+                            )
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("coding_prompt_input"),
@@ -252,7 +289,7 @@ fun CodingAssistantScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                if (codePrompt.isNotBlank()) {
+                                if (codePrompt.isNotBlank() && !isLoading) {
                                     focusManager.clearFocus(force = true)
                                     keyboardController?.hide()
                                     viewModel.generateCode(codePrompt, selectedLanguage)
@@ -265,14 +302,49 @@ fun CodingAssistantScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        if (isLoading && brainStatus.hasAnyLoadedBrain) {
+                            Box(
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(RaniHotPink.copy(alpha = 0.2f))
+                                    .border(1.dp, RaniHotPink, RoundedCornerShape(12.dp))
+                                    .clickable { viewModel.stopGeneration() }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                                    .testTag("stop_code_generation_button"),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Default.Stop,
+                                        contentDescription = "रोकें",
+                                        tint = RaniHotPink,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "रोकें",
+                                        color = RaniHotPink,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+
                         Box(
                             modifier = Modifier
                                 .defaultMinSize(minHeight = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(RaniNeonViolet)
+                                .background(
+                                    if (brainStatus.hasAnyLoadedBrain) RaniElectricCyan else RaniNeonViolet
+                                )
                                 .clickable {
+                                    if (isLoading) return@clickable
                                     if (codePrompt.isNotBlank()) {
                                         focusManager.clearFocus(force = true)
                                         keyboardController?.hide()
@@ -293,12 +365,27 @@ fun CodingAssistantScreen(
                                         strokeWidth = 2.dp
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("तैयार हो रहा है...", color = RaniDarkBackground, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                } else {
-                                    Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = RaniDarkBackground, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        if (userSettings.offlineMode) "ऑफ़लाइन कोड बनाएं ⚡" else "जेमिनी से कोड बनाएं",
+                                        text = if (brainStatus.hasAnyLoadedBrain) "1.5B सोच रहा है..." else "तैयार हो रहा है...",
+                                        color = RaniDarkBackground,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp
+                                    )
+                                } else {
+                                    Icon(
+                                        Icons.Default.AutoAwesome,
+                                        contentDescription = "कोड बनाएं",
+                                        tint = RaniDarkBackground,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    val btnLabel = when {
+                                        brainStatus.hasAnyLoadedBrain -> "1.5B ब्रेन से कोड लिखें 🧠"
+                                        userSettings.offlineMode -> "तुरंत ऑफ़लाइन कोड बनाएं ⚡"
+                                        else -> "जेमिनी से कोड बनाएं"
+                                    }
+                                    Text(
+                                        text = btnLabel,
                                         color = RaniDarkBackground,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
@@ -320,6 +407,7 @@ fun CodingAssistantScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
                                 .padding(vertical = 3.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(RaniDeepSurface)
@@ -328,7 +416,8 @@ fun CodingAssistantScreen(
                                     codePrompt = p
                                     viewModel.generateCode(p, selectedLanguage)
                                 }
-                                .padding(horizontal = 12.dp, vertical = 10.dp)
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.CenterStart
                         ) {
                             Text(text = "✨ $p", fontSize = 12.sp, color = RaniTextPrimary)
                         }
@@ -348,21 +437,34 @@ fun CodingAssistantScreen(
                         }
                     }
 
-                    generatedCode?.let { code ->
+                    generatedCode?.takeIf { it.isNotBlank() }?.let { code ->
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "तैयार कोड ($selectedLanguage)",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = RaniElectricCyan
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "तैयार कोड ($selectedLanguage)",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = RaniElectricCyan
+                            )
+                            activeSourceLabel?.let { src ->
+                                Text(
+                                    text = src,
+                                    fontSize = 10.sp,
+                                    color = RaniTextMuted
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         CodeBlockView(
                             code = code,
                             language = selectedLanguage,
                             onSaveSnippet = {
                                 viewModel.saveSnippet(
-                                    title = codePrompt.take(40),
+                                    title = codePrompt.take(40).ifBlank { "$selectedLanguage कोड" },
                                     language = selectedLanguage,
                                     code = code
                                 )

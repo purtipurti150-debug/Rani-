@@ -130,9 +130,10 @@ fun ChatScreen(
 
     val quickPrompts = remember {
         listOf(
+            "WhatsApp खोलकर नमस्ते लिखो",
+            "नीचे स्क्रॉल करो",
             "AI क्या है?",
             "250 का 15% कितना होगा?",
-            "समय क्या हुआ?",
             "मेरे लिए कविता लिखो",
             "पढ़ाई में मन कैसे लगाएं?"
         )
@@ -760,7 +761,7 @@ fun ChatBubble(
                                 "OFFLINE_MUSIC" -> "ऑफ़लाइन संगीत चलाएं / रोकें 🎵"
                                 "YOUTUBE" -> "गाना चलाएं 🎵"
                                 "OPEN_APP" -> "ऐप खोलें 📱"
-                                "DEVICE" -> "सेटिंग्स खोलें ⚙️"
+                                "DEVICE" -> if (message.actionData == "ACCESSIBILITY") "एक्सेसिबिलिटी सेटिंग्स खोलें 👆" else "सेटिंग्स खोलें ⚙️"
                                 else -> "कार्य पूरा करें"
                             },
                             fontSize = 12.sp,

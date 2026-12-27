@@ -6,6 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.automation.AppLauncherHelper
 import com.example.automation.DeviceAutomationHelper
 import com.example.automation.OfflineAudioPlayer
+import com.example.automation.RaniAccessibilityService
+import com.example.automation.ScreenAction
+import com.example.automation.ScreenAutomationManager
+import com.example.automation.ScreenExecutionResult
 import com.example.automation.SmartHomeBridge
 import com.example.automation.YouTubeHelper
 import com.example.data.ai.GeminiClient
@@ -46,6 +50,8 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
     val offlineAudioPlayer = OfflineAudioPlayer()
     val deviceAutomationHelper = DeviceAutomationHelper(application)
     val smartHomeBridge = SmartHomeBridge(application)
+    val screenAutomationManager = ScreenAutomationManager(application, appLauncherHelper)
+    val isAccessibilityConnected: StateFlow<Boolean> = RaniAccessibilityService.isConnected
 
     val userSettings: StateFlow<UserSettings> = preferencesManager.userSettingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -181,6 +187,27 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
 
+            // 1.5 Screen Touch, Scroll, Click by Text, & Open App + Type Message Commands
+            screenAutomationManager.parseCommand(trimmed)?.let { screenAction ->
+                chatDao.insertMessage(ChatMessage(sender = "USER", text = trimmed))
+                _isGenerating.value = true
+                val execResult = screenAutomationManager.executeAction(screenAction)
+                _isGenerating.value = false
+                chatDao.insertMessage(
+                    ChatMessage(
+                        sender = "RANI",
+                        text = execResult.message,
+                        actionType = if (execResult.needsAccessibilitySetup) "DEVICE" else null,
+                        actionData = if (execResult.needsAccessibilitySetup) "ACCESSIBILITY" else null,
+                        thoughtSummary = execResult.thoughtSummary
+                    )
+                )
+                if (userSettings.value.autoSpeakReplies) {
+                    textToSpeechHelper.speak(execResult.message, userSettings.value.speechPitch, userSettings.value.speechRate)
+                }
+                return@launch
+            }
+
             // 2. Direct App Launch voice command (e.g., "WhatsApp kholo", "Settings kholo")
             if (lower.contains("kholo") || lower.contains("open") || lower.contains("chalao") || lower.contains("खोलो") || lower.contains("चलाओ")) {
                 val isExplicitOpen = lower.startsWith("open ") || lower.endsWith(" kholo") || lower.contains(" app kholo") || lower.endsWith("खोलो")
@@ -253,6 +280,7 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                         when (parsed.actionData?.uppercase()) {
                             "WIFI" -> deviceAutomationHelper.openWifiSettings()
                             "BLUETOOTH" -> deviceAutomationHelper.openBluetoothSettings()
+                            "ACCESSIBILITY" -> deviceAutomationHelper.openAccessibilitySettings()
                             "SETTINGS" -> deviceAutomationHelper.openSystemSettings()
                         }
                     }
@@ -304,11 +332,16 @@ class RaniViewModel(application: Application) : AndroidViewModel(application) {
                     when (data?.uppercase()) {
                         "WIFI" -> deviceAutomationHelper.openWifiSettings()
                         "BLUETOOTH" -> deviceAutomationHelper.openBluetoothSettings()
+                        "ACCESSIBILITY" -> deviceAutomationHelper.openAccessibilitySettings()
                         else -> deviceAutomationHelper.openSystemSettings()
                     }
                 }
             }
         }
+    }
+
+    suspend fun runScreenAction(action: ScreenAction): ScreenExecutionResult {
+        return screenAutomationManager.executeAction(action)
     }
 
     fun clearChatHistory() {

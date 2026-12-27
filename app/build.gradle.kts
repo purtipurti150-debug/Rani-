@@ -70,6 +70,23 @@ android {
   }
 }
 
+kotlin {
+  compilerOptions {
+    freeCompilerArgs.add("-Xskip-metadata-version-check")
+  }
+}
+
+configurations.configureEach {
+  resolutionStrategy {
+    force(
+      "org.jetbrains.kotlin:kotlin-stdlib:2.2.10",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10",
+      "org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.10",
+      "org.jetbrains.kotlin:kotlin-reflect:2.2.10"
+    )
+  }
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
@@ -124,6 +141,7 @@ dependencies {
   implementation(libs.logging.interceptor)
   implementation(libs.moshi.kotlin)
   implementation(libs.okhttp)
+  implementation(libs.litertlm.android)
   // implementation(libs.play.services.location)
   implementation(libs.retrofit)
   testImplementation(libs.androidx.compose.ui.test.junit4)

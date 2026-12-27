@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">रानी AI</string>
+    <string name="rani_accessibility_description">रानी AI को आपके कहने पर स्क्रीन पर टच करने, स्क्रॉल करने और चुने गए ऐप में मैसेज या टेक्स्ट लिखने के लिए यह अनुमति चाहिए। यह सेवा केवल आपके कमांड पर ही काम करती है।</string>
 </resources>

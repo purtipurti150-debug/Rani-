@@ -4,9 +4,9 @@ import com.example.data.model.UserSettings
 import java.util.Locale
 
 /**
- * 100% Offline Code Generator for RANI Coding Assistant.
- * Produces clean, runnable snippets for Kotlin, Python, Termux/Bash, Java, JavaScript, SQL, and C++
- * completely on-device without any internet connection.
+ * 100% Offline Instant Code Generator & Debugger for RANI Coding Assistant.
+ * Serves as an instant zero-RAM fallback whenever a 0.6B-1.5B neural .litertlm brain
+ * is not yet downloaded or loaded.
  */
 object OfflineCodeEngine {
 
@@ -18,170 +18,201 @@ object OfflineCodeEngine {
         val lower = prompt.lowercase(Locale.ROOT)
         val lang = language.trim()
 
-        val snippet = when {
+        return when {
+            lower.contains("debug") || lower.contains("error") || lower.contains("fix") ||
+                lower.contains("सुधार") || lower.contains("त्रुटि") || lower.contains("बग") ->
+                generateDebugGuide(prompt, lang)
+
             lang.contains("Termux", ignoreCase = true) || lang.contains("Bash", ignoreCase = true) || lower.contains("termux") ->
                 """
                 ```bash
                 #!/data/data/com.termux/files/usr/bin/bash
-                # RANI Offline Termux Script — $prompt
+                # RANI ऑफ़लाइन Termux स्क्रिप्ट — $prompt
                 pkg update -y && pkg upgrade -y
-                pkg install -y git openjdk-17 gradle unzip
+                pkg install -y git openjdk-17 gradle unzip aapt2
 
                 termux-setup-storage
                 cd ~/rani_ai || exit 1
                 gradle assembleDebug --offline
 
-                echo "APK Built: app/build/outputs/apk/debug/app-debug.apk"
+                echo "APK तैयार है: app/build/outputs/apk/debug/app-debug.apk"
                 ```
-                **Offline Explanation:** Ye Termux script storage setup karke bina internet (`--offline` cached dependencies ke saath) APK compile karti hai.
+                **तुरंत ऑफ़लाइन विवरण:** यह Termux स्क्रिप्ट स्टोरेज सेट करके बिना इंटरनेट (`--offline`) के Debug APK कंपाइल करती है।
                 """.trimIndent()
 
             lang.equals("Python", ignoreCase = true) -> when {
-                lower.contains("calc") || lower.contains("math") ->
+                lower.contains("calc") || lower.contains("math") || lower.contains("जोड़") ->
                     """
                     ```python
-                    # RANI Offline Python Calculator
-                    def calculate(expr: str):
-                        allowed = set("0123456789+-*/(). ")
-                        if not set(expr).issubset(allowed):
-                            raise ValueError("Invalid characters")
-                        return eval(expr, {"__builtins__": None}, {})
+                    # RANI ऑफ़लाइन Python कैलकुलेटर
+                    import ast
+                    import operator as op
+
+                    OPS = {ast.Add: op.add, ast.Sub: op.sub, ast.Mult: op.mul, ast.Div: op.truediv, ast.Pow: op.pow}
+
+                    def eval_node(node):
+                        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+                            return node.value
+                        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+                            return OPS[type(node.op)](eval_node(node.left), eval_node(node.right))
+                        raise ValueError("अमान्य गणित अभिव्यक्ति")
+
+                    def calculate(expr: str) -> float:
+                        return float(eval_node(ast.parse(expr, mode="eval").body))
 
                     if __name__ == "__main__":
-                        while True:
-                            q = input("Enter expression (or q): ")
-                            if q.lower() == "q":
-                                break
-                            print("Result:", calculate(q))
+                        print("परिणाम:", calculate("(25 * 4) + 18 / 3"))
                     ```
-                    **Offline Explanation:** Safe math evaluator jo offline terminal mein turant run hota hai.
+                    **तुरंत ऑफ़लाइन विवरण:** `ast` आधारित सुरक्षित Python कैलकुलेटर जो बिना `eval()` जोखिम के काम करता है।
                     """.trimIndent()
-                lower.contains("bot") || lower.contains("auto") ->
+
+                lower.contains("bot") || lower.contains("auto") || lower.contains("फ़ाइल") || lower.contains("file") ->
                     """
                     ```python
-                    # RANI Offline Task Automation Script
-                    import os
-                    import time
+                    # RANI ऑफ़लाइन Python ऑटोमेशन स्क्रिप्ट
+                    from pathlib import Path
 
-                    def organize_folder(path: str):
-                        for name in os.listdir(path):
-                            full = os.path.join(path, name)
-                            if os.path.isfile(full):
-                                ext = os.path.splitext(name)[1].lstrip(".") or "other"
-                                target_dir = os.path.join(path, ext.upper())
-                                os.makedirs(target_dir, exist_ok=True)
-                                os.rename(full, os.path.join(target_dir, name))
-                        print(f"Organized {path} at {time.strftime('%H:%M:%S')}")
+                    def organize_folder(folder_path: str) -> int:
+                        root = Path(folder_path)
+                        moved = 0
+                        for item in root.iterdir():
+                            if item.is_file():
+                                ext = item.suffix.lstrip(".").upper() or "OTHER"
+                                target_dir = root / ext
+                                target_dir.mkdir(exist_ok=True)
+                                item.rename(target_dir / item.name)
+                                moved += 1
+                        return moved
 
                     if __name__ == "__main__":
-                        organize_folder("./downloads")
+                        count = organize_folder("./downloads")
+                        print(f"{count} फ़ाइलें व्यवस्थित की गईं")
                     ```
-                    **Offline Explanation:** Ye script aapke local files ko extension ke hisaab se folders mein sort karti hai.
+                    **तुरंत ऑफ़लाइन विवरण:** यह स्क्रिप्ट डाउनलोड फ़ोल्डर की फ़ाइलों को अपने-आप टाइप के अनुसार अलग फ़ोल्डर में रखती है।
                     """.trimIndent()
+
                 else ->
                     """
                     ```python
-                    # RANI Offline Python Solution — $prompt
-                    from dataclasses import dataclass
+                    # RANI ऑफ़लाइन Python समाधान — $prompt
+                    from dataclasses import dataclass, field
+                    from typing import List
 
                     @dataclass
-                    class TaskItem:
+                    class CodeTask:
                         title: str
-                        done: bool = False
+                        completed: bool = False
+                        tags: List[str] = field(default_factory=list)
 
-                    def run_task():
-                        items = [TaskItem("Build Offline App"), TaskItem("Test Locally", True)]
-                        for idx, item in enumerate(items, 1):
-                            status = "DONE" if item.done else "PENDING"
-                            print(f"{idx}. [{status}] {item.title}")
+                    def main() -> None:
+                        tasks = [
+                            CodeTask("ऑफ़लाइन डेटा लोड करें", True, ["sqlite", "local"]),
+                            CodeTask("परिणाम दिखाएं", False, ["cli"])
+                        ]
+                        for idx, task in enumerate(tasks, 1):
+                            mark = "✓" if task.completed else "•"
+                            print(f"{idx}. [{mark}] {task.title}")
 
                     if __name__ == "__main__":
-                        run_task()
+                        main()
                     ```
-                    **Offline Explanation:** Clean dataclass-based Python template ready for offline execution.
+                    **तुरंत ऑफ़लाइन विवरण:** साफ़ Dataclass Python टेम्पलेट। गहरे कस्टम लॉजिक के लिए ऊपर से 1.5B कोडिंग ब्रेन लोड करें।
                     """.trimIndent()
             }
 
             lang.equals("JavaScript", ignoreCase = true) ->
                 """
                 ```javascript
-                // RANI Offline JavaScript Solution — $prompt
-                const localStoreKey = "rani_offline_items";
+                // RANI ऑफ़लाइन JavaScript हेल्पर — $prompt
+                const STORAGE_KEY = "rani_offline_items";
 
-                function saveOfflineItem(item) {
-                  const list = JSON.parse(localStorage.getItem(localStoreKey) || "[]");
-                  list.push({ ...item, savedAt: Date.now() });
-                  localStorage.setItem(localStoreKey, JSON.stringify(list));
-                  return list;
+                export function saveOfflineItem(title, payload = {}) {
+                  const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                  const entry = { id: crypto.randomUUID(), title, payload, savedAt: Date.now() };
+                  items.unshift(entry);
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                  return items;
                 }
 
-                console.log(saveOfflineItem({ title: "Offline Ready", status: true }));
+                export function getOfflineItems() {
+                  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                }
                 ```
-                **Offline Explanation:** Browser `localStorage` par based 100% offline data helper.
+                **तुरंत ऑफ़लाइन विवरण:** ब्राउज़र के `localStorage` पर चलने वाला तेज़ ऑफ़लाइन डेटा मॉड्यूल।
                 """.trimIndent()
 
             lang.equals("SQL", ignoreCase = true) ->
                 """
                 ```sql
-                -- RANI Offline SQL Schema & Query — $prompt
-                CREATE TABLE IF NOT EXISTS user_notes (
+                -- RANI ऑफ़लाइन SQL स्कीमा और क्वेरी — $prompt
+                CREATE TABLE IF NOT EXISTS code_notes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     title TEXT NOT NULL,
-                    content TEXT NOT NULL,
-                    created_at INTEGER DEFAULT (strftime('%s', 'now'))
+                    language TEXT NOT NULL DEFAULT 'Kotlin',
+                    body TEXT NOT NULL,
+                    created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
                 );
 
-                INSERT INTO user_notes (title, content)
-                VALUES ('Offline Mode', 'Runs locally in SQLite without internet');
+                CREATE INDEX IF NOT EXISTS idx_code_notes_lang ON code_notes(language);
 
-                SELECT id, title, content FROM user_notes ORDER BY created_at DESC;
+                INSERT INTO code_notes (title, language, body)
+                VALUES ('ऑफ़लाइन मोड', 'Kotlin', 'बिना इंटरनेट SQLite में सुरक्षित');
+
+                SELECT id, title, language, created_at
+                FROM code_notes
+                ORDER BY created_at DESC
+                LIMIT 20;
                 ```
-                **Offline Explanation:** SQLite / Room compatible offline table aur CRUD query.
+                **तुरंत ऑफ़लाइन विवरण:** इंडेक्स के साथ तेज़ SQLite / Android Room क्वेरी।
                 """.trimIndent()
 
             lang.equals("Java", ignoreCase = true) ->
                 """
                 ```java
-                // RANI Offline Java Class — $prompt
-                import java.util.ArrayList;
+                // RANI ऑफ़लाइन Java प्रोग्राम — $prompt
                 import java.util.List;
 
-                public class OfflineAssistant {
+                public class OfflineRunner {
+                    public record Task(String name, boolean done) {}
+
                     public static void main(String[] args) {
-                        List<String> tasks = new ArrayList<>();
-                        tasks.add("Initialize Offline Core");
-                        tasks.add("Load Local Storage");
-                        tasks.forEach(System.out::println);
+                        List<Task> tasks = List.of(
+                            new Task("लोकल इंजन शुरू", true),
+                            new Task("डेटा प्रोसेस", false)
+                        );
+                        tasks.forEach(t -> System.out.println((t.done() ? "[✓] " : "[ ] ") + t.name()));
                     }
                 }
                 ```
-                **Offline Explanation:** Standard Java program jo bina kisi external dependency ke compile aur run hota hai.
+                **तुरंत ऑफ़लाइन विवरण:** आधुनिक Java Record सिंटैक्स के साथ तुरंत चलने वाला क्लास उदाहरण।
                 """.trimIndent()
 
             lang.equals("C++", ignoreCase = true) ->
                 """
                 ```cpp
-                // RANI Offline C++ Program — $prompt
+                // RANI ऑफ़लाइन C++17 प्रोग्राम — $prompt
                 #include <iostream>
-                #include <vector>
                 #include <string>
+                #include <vector>
 
                 int main() {
-                    std::vector<std::string> steps = {"Offline Engine Ready", "Zero Network Mode"};
-                    for (const auto& s : steps) {
-                        std::cout << "-> " << s << "\n";
+                    const std::vector<std::string> steps = {
+                        "RANI ऑफ़लाइन C++ इंजन तैयार",
+                        "ज़्यादा जटिल कोड के लिए 1.5B मॉडल चुनें"
+                    };
+                    for (const auto& step : steps) {
+                        std::cout << "-> " << step << '\n';
                     }
                     return 0;
                 }
                 ```
-                **Offline Explanation:** Fast native C++17 code jo Termux mein `g++ main.cpp -o app && ./app` se turant run hota hai.
+                **तुरंत ऑफ़लाइन विवरण:** Termux में `g++ -std=c++17 main.cpp -o app && ./app` से चलाएं।
                 """.trimIndent()
 
-            // Kotlin default (Login, Room, Retrofit/Offline, Compose)
-            lower.contains("room") || lower.contains("database") ->
+            lower.contains("room") || lower.contains("database") || lower.contains("डेटाबेस") ->
                 """
                 ```kotlin
-                // RANI Offline Room Entity & DAO
+                // RANI ऑफ़लाइन Room Entity, DAO और Repository
                 import androidx.room.*
                 import kotlinx.coroutines.flow.Flow
 
@@ -189,53 +220,82 @@ object OfflineCodeEngine {
                 data class LocalNote(
                     @PrimaryKey(autoGenerate = true) val id: Int = 0,
                     val title: String,
-                    val body: String
+                    val body: String,
+                    val updatedAt: Long = System.currentTimeMillis()
                 )
 
                 @Dao
                 interface LocalNoteDao {
-                    @Query("SELECT * FROM local_notes ORDER BY id DESC")
+                    @Query("SELECT * FROM local_notes ORDER BY updatedAt DESC")
                     fun observeAll(): Flow<List<LocalNote>>
 
                     @Insert(onConflict = OnConflictStrategy.REPLACE)
-                    suspend fun insert(note: LocalNote)
+                    suspend fun upsert(note: LocalNote)
+
+                    @Delete
+                    suspend fun delete(note: LocalNote)
                 }
                 ```
-                **Offline Explanation:** Room SQLite database setup jo saara data phone ke andar offline save rakhta hai.
+                **तुरंत ऑफ़लाइन विवरण:** पूरा SQLite Room डेटा लेयर जो सारा डेटा फ़ोन पर सेव रखता है।
                 """.trimIndent()
 
-            lower.contains("login") ->
+            lower.contains("viewmodel") || lower.contains("mvvm") || lower.contains("state") ->
                 """
                 ```kotlin
-                // RANI Offline Jetpack Compose Login Screen
-                @Composable
-                fun OfflineLoginScreen(onLogin: (String, String) -> Unit) {
-                    var username by remember { mutableStateOf("") }
-                    var pin by remember { mutableStateOf("") }
+                // RANI ऑफ़लाइन Compose MVVM ViewModel
+                import androidx.lifecycle.ViewModel
+                import kotlinx.coroutines.flow.MutableStateFlow
+                import kotlinx.coroutines.flow.StateFlow
+                import kotlinx.coroutines.flow.asStateFlow
+                import kotlinx.coroutines.flow.update
 
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(24.dp),
-                        verticalArrangement = Arrangement.Center
+                data class ScreenUiState(
+                    val query: String = "",
+                    val isBusy: Boolean = false,
+                    val items: List<String> = emptyList()
+                )
+
+                class FeatureViewModel : ViewModel() {
+                    private val _uiState = MutableStateFlow(ScreenUiState())
+                    val uiState: StateFlow<ScreenUiState> = _uiState.asStateFlow()
+
+                    fun onQueryChange(newQuery: String) {
+                        _uiState.update { it.copy(query = newQuery) }
+                    }
+                }
+                ```
+                **तुरंत ऑफ़लाइन विवरण:** यूनिडायरेक्शनल स्टेट फ्लो के साथ साफ़ Jetpack Compose `ViewModel`।
+                """.trimIndent()
+
+            lower.contains("नोट") || lower.contains("note") || lower.contains("todo") ->
+                """
+                ```kotlin
+                // रानी ऑफ़लाइन नोट्स कार्ड (Jetpack Compose)
+                @Composable
+                fun OfflineNoteCard(title: String, body: String, onSave: () -> Unit) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Offline Vault Login", style = MaterialTheme.typography.headlineSmall)
-                        Spacer(Modifier.height(16.dp))
-                        OutlinedTextField(value = username, onValueChange = { username = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedTextField(value = pin, onValueChange = { pin = it }, label = { Text("PIN") }, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(18.dp))
-                        Button(onClick = { onLogin(username, pin) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Unlock Offline")
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(title, style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(8.dp))
+                            Text(body, style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(12.dp))
+                            Button(onClick = onSave) {
+                                Text("ऑफ़लाइन सेव करें")
+                            }
                         }
                     }
                 }
                 ```
-                **Offline Explanation:** Material 3 Compose Login UI jo offline local authentication ke liye ready hai.
+                **तुरंत ऑफ़लाइन विवरण:** यह मटेरियल 3 Compose नोट कार्ड बिना इंटरनेट के लोकल डेटा सेव करने के लिए तैयार है।
                 """.trimIndent()
 
             else ->
                 """
                 ```kotlin
-                // RANI Offline Kotlin Compose Component — $prompt
+                // रानी ऑफ़लाइन Kotlin Compose कॉम्पोनेंट — $prompt
                 @Composable
                 fun OfflineActionCard(
                     title: String = "${prompt.take(36).replace("\"", "'")}",
@@ -249,16 +309,51 @@ object OfflineCodeEngine {
                             Text(text = title, style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(8.dp))
                             Button(onClick = onTrigger) {
-                                Text("Run Offline")
+                                Text("ऑफ़लाइन चलाएं")
                             }
                         }
                     }
                 }
                 ```
-                **Offline Explanation:** Clean Kotlin Jetpack Compose component generated locally in Offline Mode (${settings.language.title}).
+                **तुरंत ऑफ़लाइन विवरण (${settings.language.title}):** यह इंस्टेंट बिल्ट-इन टेम्पलेट है। किसी भी मनचाहे सवाल का असली AI कोडिंग जवाब पाने के लिए ऊपर **"1B–1.5B कोडिंग ब्रेन"** डाउनलोड करके लोड करें।
                 """.trimIndent()
         }
+    }
 
-        return snippet
+    private fun generateDebugGuide(prompt: String, lang: String): String {
+        return when {
+            lang.equals("Python", ignoreCase = true) ->
+                """
+                ```python
+                # ऑफ़लाइन डीबग और एरर हैंडलिंग चेकलिस्ट — ${prompt.take(40)}
+                import logging
+                logging.basicConfig(level=logging.INFO)
+
+                def safe_execute(fn, *args, **kwargs):
+                    try:
+                        return fn(*args, **kwargs)
+                    except Exception as exc:
+                        logging.exception("त्रुटि मिली: %s", exc)
+                        return None
+                ```
+                **डीबग सलाह:** `traceback`/`logging` का उपयोग करें और `None` मानों की पहले जांच करें।
+                """.trimIndent()
+
+            else ->
+                """
+                ```kotlin
+                // सुरक्षित Kotlin डीबग व Null-Check पैटर्न — ${prompt.take(40)}
+                inline fun <T> runSafeOffline(tag: String = "RaniDebug", block: () -> T): Result<T> {
+                    return try {
+                        Result.success(block())
+                    } catch (e: Throwable) {
+                        android.util.Log.e(tag, "त्रुटि: ${'$'}{e.localizedMessage}", e)
+                        Result.failure(e)
+                    }
+                }
+                ```
+                **डीबग सलाह:** `NullPointerException` से बचने के लिए `?.let {}` और `runCatching {}` अपनाएं। पूरे कोड का डीप विश्लेषण करने के लिए 1.5B कोडिंग ब्रेन लोड करें।
+                """.trimIndent()
+        }
     }
 }

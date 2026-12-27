@@ -135,15 +135,22 @@ class AppLauncher(private val context: Context) {
             lower.endsWith(" kholo") ||
             lower.endsWith(" khol do") ||
             lower.endsWith(" chalao") ||
+            lower.endsWith(" खोलो") ||
+            lower.endsWith(" चलाओ") ||
             lower.contains(" open karo") ||
             lower.contains(" launch karo")
 
         if (!isLaunchRequest) return null
 
         var target = lower
+            .replace("रानी,", "")
+            .replace("रानी", "")
             .replace("rani,", "")
             .replace("rani", "")
             .replace("please", "")
+            .replace("खोलो", "")
+            .replace("चलाओ", "")
+            .replace("ऐप", "")
             .replace("open karo", "")
             .replace("launch karo", "")
             .replace("open", "")
@@ -231,33 +238,33 @@ class AppLauncher(private val context: Context) {
         if (matchedApp != null) {
             val success = launchApp(matchedApp.packageName)
             if (success) {
-                VoiceLaunchResult.Success(matchedApp, "${matchedApp.appName} open kar diya hai! ❤️")
+                VoiceLaunchResult.Success(matchedApp, "${matchedApp.appName} खोल दिया गया है! ❤️")
             } else {
-                VoiceLaunchResult.AppNotFound(matchedApp.appName, "${matchedApp.appName} launch karne mein problem aayi.")
+                VoiceLaunchResult.AppNotFound(matchedApp.appName, "${matchedApp.appName} खोलने में समस्या आई।")
             }
         } else {
             // Check well-known fallback packages directly
             val fallbackPkg = when (appName) {
-                "youtube" -> "com.google.android.youtube"
-                "whatsapp" -> "com.whatsapp"
-                "chrome" -> "com.android.chrome"
-                "instagram" -> "com.instagram.android"
-                "calculator" -> "com.google.android.calculator"
-                "settings" -> "com.android.settings"
-                "camera" -> "com.google.android.GoogleCamera"
-                "maps" -> "com.google.android.apps.maps"
-                "gmail" -> "com.google.android.gm"
-                "spotify" -> "com.spotify.music"
+                "youtube", "यूट्यूब" -> "com.google.android.youtube"
+                "whatsapp", "व्हाट्सएप" -> "com.whatsapp"
+                "chrome", "क्रोम" -> "com.android.chrome"
+                "instagram", "इंस्टाग्राम" -> "com.instagram.android"
+                "calculator", "कैलकुलेटर" -> "com.google.android.calculator"
+                "settings", "सेटिंग्स" -> "com.android.settings"
+                "camera", "कैमरा" -> "com.google.android.GoogleCamera"
+                "maps", "मैप्स" -> "com.google.android.apps.maps"
+                "gmail", "जीमेल" -> "com.google.android.gm"
+                "spotify", "स्पॉटिफाई" -> "com.spotify.music"
                 else -> null
             }
 
             if (fallbackPkg != null && launchApp(fallbackPkg)) {
                 VoiceLaunchResult.Success(
                     InstalledApp(appName.replaceFirstChar { it.uppercase() }, fallbackPkg),
-                    "App open kar diya hai! ❤️"
+                    "ऐप खोल दिया गया है! ❤️"
                 )
             } else {
-                VoiceLaunchResult.AppNotFound(appName, "'$appName' naam ka app aapke phone mein nahi mila.")
+                VoiceLaunchResult.AppNotFound(appName, "'$appName' नाम का ऐप आपके फ़ोन में नहीं मिला।")
             }
         }
     }
@@ -325,7 +332,7 @@ fun AppLauncherBasicScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Installed Apps (${apps.size})",
+                        text = "इंस्टॉल किए गए ऐप्स (${apps.size})",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = RaniTextPrimary
@@ -338,7 +345,7 @@ fun AppLauncherBasicScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = "वापस",
                             tint = RaniTextPrimary
                         )
                     }
@@ -357,11 +364,11 @@ fun AppLauncherBasicScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search installed apps...", color = RaniTextMuted, fontSize = 13.sp) },
+                placeholder = { Text("इंस्टॉल किए गए ऐप्स खोजें...", color = RaniTextMuted, fontSize = 13.sp) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Search",
+                        contentDescription = "खोजें",
                         tint = RaniElectricCyan
                     )
                 },
@@ -370,7 +377,7 @@ fun AppLauncherBasicScreen(
                         IconButton(onClick = { searchQuery = "" }) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "Clear",
+                                contentDescription = "साफ़ करें",
                                 tint = RaniTextSecondary
                             )
                         }
@@ -406,7 +413,7 @@ fun AppLauncherBasicScreen(
                     Icon(Icons.Default.Mic, contentDescription = null, tint = RaniElectricCyan, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Voice Launch: Say 'Open [App Name]' (e.g. 'Open WhatsApp', 'Open Chrome')",
+                        text = "आवाज़ से खोलें: बोलें 'WhatsApp खोलो' या 'Chrome चलाओ'",
                         fontSize = 11.sp,
                         color = RaniTextSecondary
                     )
@@ -433,7 +440,7 @@ fun AppLauncherBasicScreen(
                                 .clickable {
                                     val success = appLauncher.launchApp(app.packageName)
                                     if (!success) {
-                                        Toast.makeText(context, "Could not launch ${app.appName}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "${app.appName} नहीं खुल पाया", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                                 .padding(12.dp)
@@ -485,22 +492,22 @@ fun AppLauncherBasicScreen(
 
                             Box(
                                 modifier = Modifier
-                                    .size(34.dp)
+                                    .size(48.dp)
                                     .clip(CircleShape)
                                     .background(RaniElectricCyan.copy(alpha = 0.15f))
                                     .clickable {
                                         val success = appLauncher.launchApp(app.packageName)
                                         if (!success) {
-                                            Toast.makeText(context, "Could not launch ${app.appName}", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "${app.appName} नहीं खुल पाया", Toast.LENGTH_SHORT).show()
                                         }
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.Launch,
-                                    contentDescription = "Launch",
+                                    contentDescription = "खोलें",
                                     tint = RaniElectricCyan,
-                                    modifier = Modifier.size(16.dp)
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }

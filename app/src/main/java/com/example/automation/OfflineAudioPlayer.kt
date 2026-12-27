@@ -40,10 +40,10 @@ class OfflineAudioPlayer {
     val currentTrackTitle: StateFlow<String?> = _currentTrackTitle.asStateFlow()
 
     val tracks = listOf(
-        OfflineTrack("lofi_chill", "Midnight Lo-Fi Pad", "Warm harmonic chord (Offline)", 220.0, listOf(1.0, 1.25, 1.5, 1.875)),
-        OfflineTrack("focus_432", "Deep Focus 432Hz", "Calm study resonance (Offline)", 216.0, listOf(1.0, 1.5, 2.0)),
-        OfflineTrack("cyber_synth", "Cyberpunk Neon Wave", "Futuristic synth drone (Offline)", 196.0, listOf(1.0, 1.2, 1.5, 2.0)),
-        OfflineTrack("sleep_calm", "Romantic Night Breeze", "Soft soothing pad (Offline)", 174.61, listOf(1.0, 1.25, 1.5))
+        OfflineTrack("lofi_chill", "मिडनाइट लो-फ़ाई पैड", "मधुर व शांत धुन (ऑफ़लाइन)", 220.0, listOf(1.0, 1.25, 1.5, 1.875)),
+        OfflineTrack("focus_432", "डीप फोकस 432Hz", "पढ़ाई व ध्यान के लिए धुन (ऑफ़लाइन)", 216.0, listOf(1.0, 1.5, 2.0)),
+        OfflineTrack("cyber_synth", "साइबर निऑन वेव", "फ़्यूचरिस्टिक सिंथ धुन (ऑफ़लाइन)", 196.0, listOf(1.0, 1.2, 1.5, 2.0)),
+        OfflineTrack("sleep_calm", "सुकून भरी रात की धुन", "गहरी शांति के लिए (ऑफ़लाइन)", 174.61, listOf(1.0, 1.25, 1.5))
     )
 
     fun playTrack(track: OfflineTrack = tracks.first()) {

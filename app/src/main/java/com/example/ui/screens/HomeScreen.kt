@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -169,7 +170,7 @@ fun HomeScreen(
             ),
             ActionCardItem("स्मार्ट होम IoT", "लाइट, एसी और उपकरण नियंत्रण", Icons.Default.Widgets, RaniElectricCyan, Screen.SmartHome, "action_smarthome"),
             ActionCardItem("कोडिंग असिस्टेंट", "ऑफ़लाइन कोड जेनरेटर", Icons.Default.Code, RaniNeonPink, Screen.CodingAssistant, "action_coding"),
-            ActionCardItem("फ़ोन टूल्स", "त्वरित शॉर्टकट्स व सेटिंग्स", Icons.Default.Widgets, RaniElectricCyan, Screen.DeviceTools, "action_device"),
+            ActionCardItem("स्क्रीन टच व टूल्स", "टच, स्क्रॉल व ऐप में टाइपिंग", Icons.Default.Widgets, RaniElectricCyan, Screen.DeviceTools, "action_device"),
             ActionCardItem("टर्मक्स गाइड", "फ़ोन पर APK बनाएं", Icons.Default.Terminal, RaniNeonViolet, Screen.CodingAssistant, "action_termux"),
             ActionCardItem("मेमोरी व इतिहास", "पुरानी चैट व सेव बातें", Icons.Default.History, RaniNeonPink, Screen.History, "action_history"),
             ActionCardItem("सेटिंग्स व ब्रेन", "ऑफ़लाइन मोड व आवाज़", Icons.Default.Settings, RaniTextSecondary, Screen.Settings, "action_settings")
@@ -336,13 +337,15 @@ fun HomeScreen(
 
                     Box(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(12.dp))
                             .background(RaniHotPink.copy(alpha = 0.2f))
                             .clickable {
                                 viewModel.sendUserMessage("रानी, मुझे एक प्यारा संदेश सुनाओ।")
                                 onNavigate(Screen.Chat)
                             }
-                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = "प्यारा संदेश ✨",

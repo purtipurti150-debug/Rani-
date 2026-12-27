@@ -24,9 +24,9 @@ class AppLauncherHelper(private val context: Context) {
                 val apps = appLauncher.getInstalledApps()
                 val matched = appLauncher.fuzzyMatchApp(query, apps)
                 if (matched != null && appLauncher.launchApp(matched.packageName)) {
-                    Pair(true, "${matched.appName} open kar diya hai! ❤️")
+                    Pair(true, "${matched.appName} खोल दिया गया है! ❤️")
                 } else {
-                    Pair(false, "'$query' naam ka app nahi mila.")
+                    Pair(false, "'$query' नाम का ऐप फ़ोन में नहीं मिला।")
                 }
             }
         }

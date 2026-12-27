@@ -114,6 +114,7 @@ fun RaniAppNavigation() {
 
         composable(Screen.DeviceTools.route) {
             DeviceToolsScreen(
+                viewModel = raniViewModel,
                 onBack = { navController.popBackStack() }
             )
         }
